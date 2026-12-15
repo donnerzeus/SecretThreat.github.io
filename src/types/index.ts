@@ -1,36 +1,13 @@
-import { Timestamp } from 'firebase/firestore';
-
 export type Role = 'Guardian' | 'Shadow' | 'SecretThreat';
 export type Team = 'Guardians' | 'Shadows';
 export type GameStatus = 'lobby' | 'in-progress' | 'ended';
 export type VoteChoice = 'yes' | 'no';
 export type PolicyType = 'Guardian' | 'Shadow';
 
-export interface Player {
-    uid: string;
-    displayName: string;
-    isHost: boolean;
-    isAlive: boolean;
-    isBot?: boolean;
-    joinedAt: Timestamp;
-}
-
-export interface PlayerRole {
-    uid: string;
-    role: Role;
-    team: Team;
-}
-
-export interface GameLog {
-    id: string;
-    message: string;
-    type: 'info' | 'success' | 'danger' | 'warning';
-    timestamp: Timestamp;
-}
-
 export type TurnPhase =
     | 'nominating'
     | 'voting'
+    | 'voting_results'
     | 'legislating_president'
     | 'legislating_chancellor'
     | 'veto_requested'
@@ -39,57 +16,85 @@ export type TurnPhase =
     | 'pp_execution'
     | 'pp_special_election'
     | 'pp_peek'
-    | 'voting_results'
     | 'game_over';
+
+export interface Player {
+    uid: string;
+    displayName: string;
+    isHost: boolean;
+    isAlive: boolean;
+    isBot: boolean;
+    online: boolean;
+    investigated: boolean;
+    role: Role | null;
+    team: Team | null;
+}
+
+export interface MeState {
+    uid: string;
+    displayName: string;
+    isHost: boolean;
+    isAlive: boolean;
+    role: Role | null;
+    team: Team | null;
+}
+
+export interface GameLog {
+    id: string;
+    message: string;
+    type: 'info' | 'success' | 'danger' | 'warning';
+    createdAt: string;
+}
+
+export interface InvestigationResult {
+    uid: string;
+    displayName: string;
+    team: Team;
+}
 
 export interface Room {
     roomId: string;
     hostUid: string;
     status: GameStatus;
-    turnPhase?: TurnPhase;
-    createdAt: Timestamp;
+    turnPhase: TurnPhase;
+    stage: number;
     minPlayers: number;
     maxPlayers: number;
-    playerOrder: string[]; // Array of UIDs
+    playerOrder: string[];
     electionTracker: number;
     guardianPolicies: number;
     shadowPolicies: number;
     currentPresidentUid: string | null;
     currentChancellorCandidateUid: string | null;
     currentChancellorUid: string | null;
-    previousPresidentUid?: string | null;
-    previousChancellorUid?: string | null;
+    previousPresidentUid: string | null;
+    previousChancellorUid: string | null;
     winner: Team | null;
+    winReason: string | null;
     lastPolicyEnacted: PolicyType | null;
     vetoPowerUnlocked: boolean;
-    policyDeck?: PolicyType[];
-    policyDiscard?: PolicyType[];
-    hand?: PolicyType[];
-    votes?: Record<string, VoteChoice>;
-    investigatedPlayers?: Record<string, Team>; // uid -> team (result of investigation)
-
-    logs: GameLog[];
+    deckCount: number;
+    discardCount: number;
+    eligibleChancellors: string[];
+    hand: PolicyType[];
+    peekCards: PolicyType[];
+    votedUids: string[];
+    votes: Record<string, VoteChoice>;
+    myVote: VoteChoice | null;
+    lastInvestigated: InvestigationResult | null;
+    investigations: Record<string, Team>;
+    now: string;
 }
 
-export interface CurrentElection {
-    presidentUid: string;
-    chancellorCandidateUid: string | null;
-    chancellorUid: string | null;
-    votesOpen: boolean;
-    voteDeadline: Timestamp | null;
-    resultRevealed: boolean;
-    passed: boolean | null;
-    votes: Record<string, VoteChoice>; // uid -> choice
-}
-
-export interface PolicyState {
-    deck: PolicyType[];
-    discard: PolicyType[];
-}
-
-export interface GameState {
+export interface GameSnapshot {
     room: Room;
-    players: Record<string, Player>;
-    election: CurrentElection | null;
-    policyState: PolicyState; // Only visible to server/admin usually, but simplified here
+    me: MeState;
+    players: Player[];
+    logs: GameLog[];
+    notice?: string;
+}
+
+export interface AuthUser {
+    uid: string;
+    displayName: string;
 }

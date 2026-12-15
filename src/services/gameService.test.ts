@@ -1,79 +1,40 @@
+import { describe, it, expect } from 'vitest';
+import { canNominate, roleCountsFor, shadowPowerLabel, validCode } from './gameService';
 
-import { describe, it, expect, vi } from 'vitest';
-import { endTurn } from './gameService';
-import type { Room } from '../types';
+describe('Secret Threat rules', () => {
+    it('validates 4–6 char unambiguous operation codes', () => {
+        expect(validCode('K7M4KP')).toBe(true);
+        expect(validCode('a2b3')).toBe(true);
+        expect(validCode('ABC')).toBe(false);
+        expect(validCode('ABCDEFG')).toBe(false);
+        expect(validCode('O01IAB')).toBe(false);
+    });
 
-// Mock Firebase modules
-vi.mock('firebase/app', () => ({
-    initializeApp: vi.fn(),
-}));
+    it('computes exact balanced role counts for 5–10 players', () => {
+        for (let n = 5; n <= 10; n += 1) {
+            const { guardians, shadows, secretThreat } = roleCountsFor(n);
+            expect(guardians + shadows + secretThreat).toBe(n);
+            expect(secretThreat).toBe(1);
+            expect(guardians).toBeGreaterThan(shadows + secretThreat);
+        }
+        expect(roleCountsFor(5)).toEqual({ guardians: 3, shadows: 1, secretThreat: 1 });
+        expect(roleCountsFor(7)).toEqual({ guardians: 4, shadows: 2, secretThreat: 1 });
+        expect(roleCountsFor(10)).toEqual({ guardians: 6, shadows: 3, secretThreat: 1 });
+    });
 
-vi.mock('firebase/auth', () => ({
-    getAuth: vi.fn(),
-}));
+    it('matches presidential power schedule by player count', () => {
+        expect(shadowPowerLabel(1, 5)).toBeNull();
+        expect(shadowPowerLabel(1, 9)).toBe('Investigate');
+        expect(shadowPowerLabel(2, 5)).toBe('Investigate');
+        expect(shadowPowerLabel(3, 5)).toBe('Peek');
+        expect(shadowPowerLabel(3, 7)).toBe('Special Elec.');
+        expect(shadowPowerLabel(4, 5)).toBe('Execution');
+        expect(shadowPowerLabel(5, 5)).toBe('Exec + Veto');
+        expect(shadowPowerLabel(6, 5)).toBeNull();
+    });
 
-vi.mock('firebase/functions', () => ({
-    getFunctions: vi.fn(),
-}));
-
-vi.mock('firebase/analytics', () => ({
-    getAnalytics: vi.fn(),
-    isSupported: vi.fn().mockResolvedValue(false),
-}));
-
-vi.mock('firebase/firestore', () => ({
-    getFirestore: vi.fn(),
-    doc: vi.fn(),
-    getDoc: vi.fn(),
-    updateDoc: vi.fn(),
-    runTransaction: vi.fn(),
-    collection: vi.fn(),
-    serverTimestamp: vi.fn(),
-    Timestamp: { now: vi.fn() },
-    arrayUnion: vi.fn(),
-}));
-
-describe('gameService', () => {
-    describe('endTurn', () => {
-        it('should skip dead players when rotating president', async () => {
-            const mockRoom: Room = {
-                roomId: 'test-room',
-                playerOrder: ['uid-1', 'uid-2', 'uid-3'],
-                currentPresidentUid: 'uid-1',
-                currentChancellorUid: null,
-                turnPhase: 'voting',
-                votes: {},
-                // ... other props
-            } as any;
-
-            const mockTransaction = {
-                get: vi.fn().mockImplementation((ref) => {
-                    return Promise.resolve({
-                        exists: () => true,
-                        data: () => {
-                            // If checking uid-2, return isAlive: false
-                            if (ref.id === 'uid-2') return { isAlive: false };
-                            return { isAlive: true };
-                        }
-                    });
-                }),
-                update: vi.fn()
-            };
-
-            // Mock doc to return an object with an ID we can check
-            const { doc } = await import('firebase/firestore');
-            (doc as any).mockImplementation((_db: any, ...pathSegments: string[]) => {
-                return { id: pathSegments[pathSegments.length - 1] };
-            });
-
-            await endTurn(mockTransaction, { id: 'room-1' }, mockRoom);
-
-            expect(mockTransaction.update).toHaveBeenCalledWith(
-                expect.anything(),
-                expect.objectContaining({
-                    currentPresidentUid: 'uid-3' // Should skip uid-2
-                })
-            );
-        });
+    it('checks Chancellor nomination eligibility from server-provided list', () => {
+        expect(canNominate({ eligibleChancellors: ['u2', 'u3'] }, 'u2')).toBe(true);
+        expect(canNominate({ eligibleChancellors: ['u2', 'u3'] }, 'u1')).toBe(false);
     });
 });

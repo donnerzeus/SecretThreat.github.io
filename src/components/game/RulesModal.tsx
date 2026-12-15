@@ -31,7 +31,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
                 step3: "3. Legislation: President draws 3 policies, discards 1. Chancellor receives 2, discards 1. The last one is enacted.",
                 step4: "4. Executive Action: If a Shadow policy is enacted, the President might get a power (Investigate, Peek, Execution, etc.)."
             },
-            chaos: "Chaos: If 3 elections fail in a row, the top policy is enacted automatically."
+            chaos: "Chaos: If 3 elections fail in a row, the top policy is enacted automatically. Rooms stay open 15 minutes when empty for disconnects and auto-close after 30 minutes of inactivity."
         },
         tr: {
             title: "Nasıl Oynanır",
@@ -48,7 +48,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
                 step3: "3. Yasama: Başkan 3 kart çeker, 1'ini atar. Şansölye 2 kart alır, 1'ini atar. Kalan kart yasalaşır.",
                 step4: "4. Başkanlık Gücü: Eğer Gölge politikası yasalaşırsa, Başkan bir güç kazanabilir (Soruşturma, Gözetleme, İnfaz vb.)."
             },
-            chaos: "Kaos: Eğer 3 oylama üst üste reddedilirse, destenin en üstündeki kart otomatik yasalaşır."
+            chaos: "Kaos: Eğer 3 oylama üst üste reddedilirse, destenin en üstündeki kart otomatik yasalaşır. Boşalan odalar bağlantı kopmalarına karşı 15 dakika açık kalır, 30 dakika hareketsiz kalan odalar otomatik kapanır."
         }
     };
 

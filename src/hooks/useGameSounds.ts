@@ -1,87 +1,95 @@
-import { useEffect, useRef, useState } from 'react';
-import type { Room } from '../types';
+import { useEffect, useRef } from 'react';
+import type { GameLog, Room } from '../types';
 
-export const useGameSounds = (room: Room | null) => {
-    const [processedLogIds, setProcessedLogIds] = useState<Set<string>>(new Set());
+const SOUND_KEY = 'st_sound';
+
+export function isSoundEnabled(): boolean {
+    try {
+        return localStorage.getItem(SOUND_KEY) !== 'off';
+    } catch {
+        return true;
+    }
+}
+
+export function setSoundEnabled(enabled: boolean): void {
+    try {
+        localStorage.setItem(SOUND_KEY, enabled ? 'on' : 'off');
+    } catch {
+        // ignore storage errors
+    }
+}
+
+const soundUrl = (file: string) => `${import.meta.env.BASE_URL}sounds/${file}`;
+
+export const useGameSounds = (room: Room | null, logs: GameLog[], muted: boolean) => {
+    const lastLogIdRef = useRef<string | null>(null);
     const bgmRef = useRef<HTMLAudioElement | null>(null);
 
-    const playSound = (path: string, volume = 0.5) => {
-        const audio = new Audio(path);
-        audio.volume = volume;
-        audio.play().catch(e => console.log("Audio play failed", e));
-    };
+    const status = room?.status;
+    const turnPhase = room?.turnPhase;
+    const winner = room?.winner;
+    const shadowPolicies = room?.shadowPolicies ?? 0;
+    const guardianPolicies = room?.guardianPolicies ?? 0;
 
-    const playBGM = (path: string, volume = 0.3) => {
-        if (bgmRef.current) {
-            if (bgmRef.current.src.includes(path)) return; // Already playing
-            bgmRef.current.pause();
-        }
-
-        const audio = new Audio(path);
-        audio.loop = true;
-        audio.volume = volume;
-        audio.play().catch(e => console.log("BGM play failed", e));
-        bgmRef.current = audio;
-    };
-
-    const stopBGM = () => {
-        if (bgmRef.current) {
-            bgmRef.current.pause();
-            bgmRef.current = null;
-        }
-    };
-
-    // BGM Logic
     useEffect(() => {
-        if (!room) {
+        const stopBGM = () => {
+            if (bgmRef.current) {
+                bgmRef.current.pause();
+                bgmRef.current = null;
+            }
+        };
+
+        if (!status || muted) {
             stopBGM();
+            return stopBGM;
+        }
+
+        const startTrack = (file: string, volume: number) => {
+            if (bgmRef.current) {
+                if (bgmRef.current.src.endsWith(`/sounds/${file}`)) return;
+                bgmRef.current.pause();
+            }
+            const audio = new Audio(soundUrl(file));
+            audio.loop = file === 'heartbeat.mp3' || file === 'endgame.mp3';
+            audio.volume = volume;
+            audio.play().catch(() => {});
+            bgmRef.current = audio;
+        };
+
+        if (turnPhase === 'voting') {
+            startTrack('heartbeat.mp3', 0.32);
+        } else if (turnPhase === 'game_over') {
+            startTrack(winner === 'Guardians' ? 'win.mp3' : 'loss.mp3', 0.45);
+        } else if (status === 'in-progress' && (shadowPolicies >= 4 || guardianPolicies >= 4)) {
+            startTrack('endgame.mp3', 0.22);
+        } else {
+            stopBGM();
+        }
+        return stopBGM;
+    }, [status, turnPhase, winner, shadowPolicies, guardianPolicies, muted]);
+
+    useEffect(() => {
+        if (!logs.length) return;
+        const latest = logs[logs.length - 1];
+        if (lastLogIdRef.current === null) {
+            lastLogIdRef.current = latest.id;
             return;
         }
+        if (lastLogIdRef.current === latest.id) return;
+        lastLogIdRef.current = latest.id;
 
-        if (room.status === 'lobby') {
-            playBGM('/sounds/lobby.mp3', 0.2);
-        } else if (room.turnPhase === 'voting') {
-            playBGM('/sounds/heartbeat.mp3', 0.4);
-        } else if (room.turnPhase === 'game_over') {
-            if (room.winner === 'Guardians') playBGM('/sounds/win.mp3', 0.5);
-            else playBGM('/sounds/loss.mp3', 0.5);
-        } else {
-            playBGM('/sounds/ambient.mp3', 0.2);
-        }
-
-        return () => {
-            // Cleanup? No, we want BGM to persist across renders unless phase changes
-        };
-    }, [room?.status, room?.turnPhase, room?.winner]);
-
-    // SFX Logic (Logs)
-    useEffect(() => {
-        if (!room?.logs || room.logs.length === 0) return;
-
-        const lastLog = room.logs[room.logs.length - 1];
-        if (processedLogIds.has(lastLog.id)) return;
-
-        // Mark as processed
-        setProcessedLogIds(prev => new Set(prev).add(lastLog.id));
-
-        // Play sound based on type/message
-        if (lastLog.type === 'success') {
-            playSound('/sounds/success.mp3');
-        } else if (lastLog.type === 'danger') {
-            playSound('/sounds/danger.mp3');
-        } else if (lastLog.type === 'warning') {
-            playSound('/sounds/warning.mp3');
-        } else {
-            playSound('/sounds/notification.mp3', 0.2);
-        }
-
-        // Specific events
-        if (lastLog.message.includes("executed")) {
-            playSound('/sounds/gunshot.mp3', 0.6);
-        }
-        if (lastLog.message.includes("Game Started")) {
-            playSound('/sounds/start.mp3', 0.6);
-        }
-
-    }, [room?.logs]);
+        if (muted) return;
+        const lower = latest.message.toLowerCase();
+        const file = lower.includes('executed')
+            ? 'gunshot.mp3'
+            : lower.includes('operation initialized')
+                ? 'start.mp3'
+                : latest.type === 'success'
+                    ? 'success.mp3'
+                    : 'notification.mp3';
+        const volume = file === 'notification.mp3' ? 0.25 : 0.5;
+        const audio = new Audio(soundUrl(file));
+        audio.volume = volume;
+        audio.play().catch(() => {});
+    }, [logs, muted]);
 };

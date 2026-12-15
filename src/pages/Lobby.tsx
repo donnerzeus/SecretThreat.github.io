@@ -1,63 +1,111 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { createRoom, joinRoom } from '../services/gameService';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+    createRoom,
+    getSavedRoom,
+    joinRoom,
+    setSavedAlias,
+    setSavedRoom,
+    validCode,
+} from '../services/gameService';
 import { useAuth } from '../hooks/useAuth';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { Layout } from '../components/Layout';
-import { Users, PlusCircle, LogOut } from 'lucide-react';
+import { RulesModal } from '../components/game/RulesModal';
+import { Users, PlusCircle, LogOut, HelpCircle, RotateCcw } from 'lucide-react';
 
 export const Lobby: React.FC = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
+    const initialNotice = (location.state as { notice?: string } | null)?.notice || '';
     const [roomCode, setRoomCode] = useState('');
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(initialNotice);
     const [mode, setMode] = useState<'menu' | 'join'>('menu');
+    const [showRules, setShowRules] = useState(false);
+    const savedRoom = getSavedRoom();
 
     const handleCreateRoom = async () => {
         if (!user) return;
         setLoading(true);
+        setError('');
         try {
-            const roomId = await createRoom(user.uid, user.displayName || 'Unknown');
-            navigate(`/room/${roomId}`);
-        } catch (error) {
-            console.error('Failed to create room', error);
-            alert('Failed to create room');
+            const snap = await createRoom(user.displayName);
+            navigate(`/room/${snap.room.roomId}`, { state: { initialSnapshot: snap } });
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to create operation.');
         } finally {
             setLoading(false);
         }
     };
 
-    const handleJoinRoom = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!user || !roomCode) return;
-
+    const handleJoin = async (code: string) => {
+        if (!user) return;
+        const clean = code.trim().toUpperCase();
+        if (!validCode(clean)) {
+            setError('Enter a valid 4–6 character operation code.');
+            return;
+        }
         setLoading(true);
+        setError('');
         try {
-            await joinRoom(roomCode.toUpperCase(), user.uid, user.displayName || 'Unknown');
-            navigate(`/room/${roomCode.toUpperCase()}`);
-        } catch (error: any) {
-            console.error('Failed to join room', error);
-            alert(error.message || 'Failed to join room');
+            const snap = await joinRoom(clean, user.displayName);
+            navigate(`/room/${snap.room.roomId}`, { state: { initialSnapshot: snap } });
+        } catch (err) {
+            setSavedRoom('');
+            setError(err instanceof Error ? err.message : 'Failed to join operation.');
         } finally {
             setLoading(false);
         }
     };
 
-    if (!user) return null; // Or redirect to login
+    const handleJoinSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await handleJoin(roomCode);
+    };
+
+    const handleLogout = () => {
+        setSavedAlias('');
+        setSavedRoom('');
+        navigate('/');
+    };
+
+    if (!user) return null;
 
     return (
         <Layout>
-            <div className="flex flex-col items-center justify-center min-h-[60vh]">
+            <RulesModal isOpen={showRules} onClose={() => setShowRules(false)} />
+
+            <div className="flex flex-col items-center justify-center min-h-[65vh]">
                 <div className="mb-8 text-center">
                     <h2 className="text-3xl font-bold text-white mb-2">Welcome, Agent {user.displayName}</h2>
                     <p className="text-slate-400">Choose your mission.</p>
                 </div>
 
-                <Card className="w-full max-w-md">
+                <Card className="w-full max-w-md space-y-4">
+                    {error && (
+                        <p role="alert" className="text-sm text-red-300 bg-red-950/50 border border-red-800/60 rounded-lg px-3 py-2">
+                            {error}
+                        </p>
+                    )}
+
                     {mode === 'menu' ? (
                         <div className="space-y-4">
+                            {savedRoom && validCode(savedRoom) && (
+                                <Button
+                                    onClick={() => handleJoin(savedRoom)}
+                                    variant="secondary"
+                                    className="w-full flex items-center justify-center gap-2 border border-blue-500/40"
+                                    disabled={loading}
+                                >
+                                    <RotateCcw className="w-4 h-4" />
+                                    Rejoin Operation {savedRoom}
+                                </Button>
+                            )}
+
                             <Button
                                 onClick={handleCreateRoom}
                                 className="w-full flex items-center justify-center gap-2"
@@ -65,7 +113,7 @@ export const Lobby: React.FC = () => {
                                 disabled={loading}
                             >
                                 <PlusCircle className="w-5 h-5" />
-                                Create New Operation
+                                {loading ? 'Creating...' : 'Create New Operation'}
                             </Button>
 
                             <div className="relative flex py-2 items-center">
@@ -75,7 +123,7 @@ export const Lobby: React.FC = () => {
                             </div>
 
                             <Button
-                                onClick={() => setMode('join')}
+                                onClick={() => { setError(''); setMode('join'); }}
                                 variant="secondary"
                                 className="w-full flex items-center justify-center gap-2"
                                 size="lg"
@@ -85,15 +133,16 @@ export const Lobby: React.FC = () => {
                             </Button>
                         </div>
                     ) : (
-                        <form onSubmit={handleJoinRoom} className="space-y-4">
+                        <form onSubmit={handleJoinSubmit} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-slate-400 mb-2">
+                                <label htmlFor="operation-code" className="block text-sm font-medium text-slate-400 mb-2">
                                     Operation Code
                                 </label>
                                 <Input
+                                    id="operation-code"
                                     value={roomCode}
                                     onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-                                    placeholder="e.g. A1B2"
+                                    placeholder="e.g. K7M4KP"
                                     maxLength={6}
                                     className="text-center text-2xl tracking-widest uppercase font-mono"
                                     autoFocus
@@ -103,7 +152,7 @@ export const Lobby: React.FC = () => {
                                 <Button
                                     type="button"
                                     variant="ghost"
-                                    onClick={() => setMode('menu')}
+                                    onClick={() => { setError(''); setMode('menu'); }}
                                     className="flex-1"
                                 >
                                     Back
@@ -111,7 +160,7 @@ export const Lobby: React.FC = () => {
                                 <Button
                                     type="submit"
                                     className="flex-[2]"
-                                    disabled={loading || roomCode.length < 4}
+                                    disabled={loading || !validCode(roomCode)}
                                 >
                                     {loading ? 'Connecting...' : 'Join Operation'}
                                 </Button>
@@ -120,14 +169,24 @@ export const Lobby: React.FC = () => {
                     )}
                 </Card>
 
-                <Button
-                    variant="ghost"
-                    className="mt-8 text-slate-500 hover:text-red-400"
-                    onClick={() => navigate('/')}
-                >
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Abort Mission (Logout)
-                </Button>
+                <div className="mt-8 flex items-center gap-4">
+                    <Button
+                        variant="ghost"
+                        className="text-slate-400 hover:text-yellow-400"
+                        onClick={() => setShowRules(true)}
+                    >
+                        <HelpCircle className="w-4 h-4 mr-2" />
+                        Rules / Kurallar
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        className="text-slate-500 hover:text-red-400"
+                        onClick={handleLogout}
+                    >
+                        <LogOut className="w-4 h-4 mr-2" />
+                        Change Alias
+                    </Button>
+                </div>
             </div>
         </Layout>
     );

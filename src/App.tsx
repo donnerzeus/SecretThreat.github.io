@@ -1,4 +1,4 @@
-import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { Login } from './pages/Login';
 import { Lobby } from './pages/Lobby';
 import { GameRoom } from './pages/GameRoom';
@@ -6,9 +6,18 @@ import { useAuth } from './hooks/useAuth';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
+  const { roomId } = useParams<{ roomId?: string }>();
 
-  if (loading) return <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">Loading...</div>;
-  if (!user) return <Navigate to="/" />;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">
+        Loading...
+      </div>
+    );
+  }
+  if (!user) {
+    return <Navigate to={roomId ? `/?room=${encodeURIComponent(roomId)}` : '/'} replace />;
+  }
 
   return <>{children}</>;
 }
@@ -34,6 +43,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );
