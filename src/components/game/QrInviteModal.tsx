@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { renderSVG } from 'uqr';
-import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { X, Copy, Check } from 'lucide-react';
 
@@ -33,33 +32,37 @@ export const QrInviteModal: React.FC<QrInviteModalProps> = ({ isOpen, roomId, in
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
-            <Card className="w-full max-w-sm text-center relative border-slate-600">
+        <div role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/88 p-4 backdrop-blur-sm">
+            <div className="st-card w-full max-w-sm p-5 text-center relative border-[#4e535c]" data-enter>
                 <button
+                    type="button"
                     onClick={onClose}
                     aria-label="Close QR modal"
-                    className="absolute top-4 right-4 text-slate-400 hover:text-white"
+                    className="absolute top-4 right-4 w-9 h-9 rounded-lg bg-[#2a2d31] border border-[#454952] grid place-items-center text-[#a6a9b0] hover:text-white"
                 >
-                    <X className="w-6 h-6" />
+                    <X className="w-4 h-4" />
                 </button>
-                <h2 className="text-2xl font-bold text-white mb-2">Join via QR</h2>
-                <p className="text-sm text-slate-400 mb-4">Scan with your phone camera to join directly.</p>
-                <div className="bg-white p-3 rounded-xl w-56 h-56 mx-auto mb-4 shadow-lg">
+                <p className="font-mono-code text-[11px] uppercase tracking-[0.18em] text-[#ff8666]">Instant Access</p>
+                <h2 id="qr-modal-title" className="font-display font-bold text-2xl text-[#eff0f1] mt-0.5 mb-1.5">
+                    Join via QR
+                </h2>
+                <p className="text-xs text-[#9c9ea3] mb-4">Point any phone camera to join directly.</p>
+                <div className="bg-white p-3 rounded-xl w-52 h-52 mx-auto mb-4 shadow-lg">
                     <img src={svgDataUrl} alt={`QR code for room ${roomId}`} className="w-full h-full" />
                 </div>
-                <div className="text-3xl font-mono font-bold tracking-[0.22em] text-blue-400 mb-5">
+                <div className="font-mono-code text-2xl font-bold tracking-[0.24em] text-[#ff4a1f] mb-4">
                     {roomId}
                 </div>
                 <div className="flex flex-col gap-2">
                     <Button onClick={handleCopy} className="w-full flex items-center justify-center gap-2">
                         {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                        {copied ? 'Invite Link Copied!' : 'Copy Invite Link'}
+                        {copied ? 'Invite Link Copied' : 'Copy Invite Link'}
                     </Button>
-                    <Button variant="ghost" onClick={onClose} className="w-full">
+                    <Button variant="secondary" onClick={onClose} className="w-full">
                         Close
                     </Button>
                 </div>
-            </Card>
+            </div>
         </div>
     );
 };

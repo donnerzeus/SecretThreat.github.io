@@ -1,83 +1,121 @@
-import React, { useState } from 'react';
+import React from 'react';
 import type { Role, Team } from '../../types';
 import { Button } from '../ui/Button';
-import { Card } from '../ui/Card';
-import { Shield, Skull, Crown, Eye } from 'lucide-react';
+import { Shield, Skull, Crown, Eye, X } from 'lucide-react';
 
 interface RoleModalProps {
+    isOpen: boolean;
     role: Role;
     team: Team;
-    teammates?: string[]; // Names of people you know are bad
-    secretThreatName?: string; // If you are a Shadow in 5-6 player game
-    onConfirm: () => void;
+    teammates?: string[];
+    secretThreatName?: string;
+    isDead?: boolean;
+    onClose: () => void;
 }
 
-export const RoleModal: React.FC<RoleModalProps> = ({ role, team, teammates, secretThreatName, onConfirm }) => {
-    const [isOpen, setIsOpen] = useState(true);
-
+export const RoleModal: React.FC<RoleModalProps> = ({
+    isOpen,
+    role,
+    team,
+    teammates,
+    secretThreatName,
+    isDead = false,
+    onClose,
+}) => {
     if (!isOpen) return null;
 
-    const handleConfirm = () => {
-        setIsOpen(false);
-        onConfirm();
-    };
+    const isGuardian = team === 'Guardians';
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
-            <Card className="max-w-lg w-full border-2 border-slate-600 animate-in fade-in zoom-in duration-300">
-                <div className="text-center mb-6">
-                    <h2 className="text-3xl font-bold mb-2">CONFIDENTIAL BRIEFING</h2>
-                    <p className="text-slate-400">Read carefully. This message will self-destruct.</p>
-                </div>
+        <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="briefing-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/88 p-4 backdrop-blur-sm"
+        >
+            <div className="w-full max-w-md st-card p-5 sm:p-6 border-[#4e535c] relative shadow-[0_24px_60px_rgba(0,0,0,0.7)]" data-enter>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Hide identity briefing"
+                    className="absolute top-4 right-4 w-9 h-9 rounded-lg bg-[#2a2d31] border border-[#454952] grid place-items-center text-[#a6a9b0] hover:text-white"
+                >
+                    <X className="w-4 h-4" />
+                </button>
 
-                <div className="flex flex-col items-center mb-8">
-                    {role === 'Guardian' && <Shield className="w-24 h-24 text-blue-500 mb-4" />}
-                    {role === 'Shadow' && <Skull className="w-24 h-24 text-red-500 mb-4" />}
-                    {role === 'SecretThreat' && <Crown className="w-24 h-24 text-red-500 mb-4" />}
+                <p className="font-mono-code text-[11px] uppercase tracking-[0.18em] text-[#ff8666] mb-1">
+                    Classified Dossier
+                </p>
+                <h2 id="briefing-title" className="font-display font-bold text-2xl text-[#eff0f1] mb-4">
+                    CONFIDENTIAL BRIEFING
+                </h2>
 
-                    <h3 className={`text-2xl font-bold uppercase ${team === 'Guardians' ? 'text-blue-400' : 'text-red-400'}`}>
-                        You are {role === 'SecretThreat' ? 'The Secret Threat' : `a ${role}`}
+                <div
+                    className={`rounded-xl p-5 mb-4 border text-center ${
+                        isGuardian
+                            ? 'bg-[#162234] border-[#385c8c]'
+                            : 'bg-[#2e1915] border-[#943622]'
+                    }`}
+                >
+                    {role === 'Guardian' && <Shield className="w-14 h-14 text-[#5b9cf0] mx-auto mb-2.5" />}
+                    {role === 'Shadow' && <Skull className="w-14 h-14 text-[#ff4a1f] mx-auto mb-2.5" />}
+                    {role === 'SecretThreat' && <Crown className="w-14 h-14 text-[#ff4a1f] mx-auto mb-2.5" />}
+
+                    <p className="font-mono-code text-[11px] uppercase tracking-[0.15em] text-[#c5c8ce]">
+                        {isGuardian ? 'Guardian Faction' : 'Shadow Faction'}
+                    </p>
+                    <h3 className={`font-display font-bold text-3xl uppercase mt-1 ${isGuardian ? 'text-[#8bbcf8]' : 'text-[#ff8666]'}`}>
+                        {role === 'SecretThreat' ? 'Secret Threat' : role}
                     </h3>
-                    <p className="text-lg text-slate-300 mt-2">
-                        Team: <span className={team === 'Guardians' ? 'text-blue-400' : 'text-red-400'}>{team}</span>
+                    <p className="text-xs text-[#d0d3da] mt-2 leading-relaxed">
+                        {isGuardian
+                            ? 'Enact 5 Guardian policies or execute the Secret Threat.'
+                            : 'Enact 6 Shadow policies or elect the Secret Threat as Chancellor after 3 Shadow policies.'}
                     </p>
                 </div>
 
-                <div className="bg-slate-900/50 p-4 rounded-lg mb-6 text-left">
-                    <h4 className="text-sm font-bold text-slate-400 uppercase mb-2 flex items-center gap-2">
-                        <Eye className="w-4 h-4" /> Intel
+                <div className="bg-[#16171a] border border-[#34373d] p-3.5 rounded-xl mb-5 text-left">
+                    <h4 className="font-mono-code text-[11px] font-semibold text-[#9c9ea3] uppercase mb-2 flex items-center gap-1.5">
+                        <Eye className="w-3.5 h-3.5 text-[#ff4a1f]" /> {isDead ? 'Ghost Mode Intel' : 'Eyes-Only Intel'}
                     </h4>
-                    <ul className="space-y-2 text-sm">
-                        {role === 'Guardian' && (
-                            <li>You have no special intel. Trust no one.</li>
-                        )}
-                        {role === 'SecretThreat' && (
+                    <ul className="space-y-1.5 text-xs text-[#d6d8de]">
+                        {isDead ? (
                             <>
-                                {teammates && teammates.length > 0 ? (
-                                    <li className="text-red-300">Your Minions (Shadows): {teammates.join(', ')}</li>
-                                ) : (
-                                    <li>You do not know who your fellow Shadows are. Play along.</li>
-                                )}
-                            </>
-                        )}
-                        {role === 'Shadow' && (
-                            <>
-                                <li>You are working to install the Secret Threat.</li>
-                                {teammates && teammates.length > 0 && (
-                                    <li className="text-red-300">Fellow Shadows: {teammates.join(', ')}</li>
-                                )}
                                 {secretThreatName && (
-                                    <li className="text-red-300 font-bold">The Secret Threat is: {secretThreatName}</li>
+                                    <li className="text-[#ff8666] font-semibold">Secret Threat: {secretThreatName}</li>
+                                )}
+                                {teammates?.map((line) => (
+                                    <li key={line}>{line}</li>
+                                ))}
+                            </>
+                        ) : role === 'Guardian' ? (
+                            <li>You have no hidden intel. Watch voting records and policy claims closely.</li>
+                        ) : role === 'SecretThreat' ? (
+                            teammates && teammates.length > 0 ? (
+                                <li className="text-[#ff9c82]">Your Shadows: {teammates.join(', ')}</li>
+                            ) : (
+                                <li>You do not know who the Shadows are in 7+ agent games. Earn the table’s trust.</li>
+                            )
+                        ) : (
+                            <>
+                                {secretThreatName && (
+                                    <li className="text-[#ff8666] font-semibold">Secret Threat: {secretThreatName}</li>
+                                )}
+                                {teammates && teammates.length > 0 && (
+                                    <li className="text-[#ff9c82]">Fellow Shadows: {teammates.join(', ')}</li>
+                                )}
+                                {!secretThreatName && (!teammates || teammates.length === 0) && (
+                                    <li>Work covertly to install the Secret Threat.</li>
                                 )}
                             </>
                         )}
                     </ul>
                 </div>
 
-                <Button onClick={handleConfirm} className="w-full" size="lg" variant="secondary">
+                <Button onClick={onClose} className="w-full" size="lg" variant="secondary">
                     I Understand My Mission
                 </Button>
-            </Card>
+            </div>
         </div>
     );
 };

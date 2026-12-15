@@ -1,10 +1,5 @@
 import React from 'react';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
-
-export function cn(...inputs: ClassValue[]) {
-    return twMerge(clsx(inputs));
-}
+import { cn } from '../../lib/cn';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -18,25 +13,29 @@ export const Button: React.FC<ButtonProps> = ({
     ...props
 }) => {
     const variants = {
-        primary: 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-900/20',
-        secondary: 'bg-slate-700 hover:bg-slate-600 text-white',
-        danger: 'bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-900/20',
-        ghost: 'bg-transparent hover:bg-slate-800 text-slate-300',
+        primary:
+            'bg-[#ff4a1f] hover:bg-[#ff623d] text-[#18191b] font-bold border border-[#ff7a57] shadow-[0_6px_20px_rgba(255,74,31,0.22)]',
+        secondary:
+            'bg-[#2a2d31] hover:bg-[#353940] text-[#eff0f1] font-semibold border border-[#454952]',
+        danger:
+            'bg-[#8f2414] hover:bg-[#b02d18] text-[#eff0f1] font-bold border border-[#d64a2e]',
+        ghost:
+            'bg-transparent hover:bg-[#2a2d31] text-[#b4b7be] hover:text-[#eff0f1] border border-transparent',
     };
 
     const sizes = {
-        sm: 'px-3 py-1.5 text-sm',
-        md: 'px-4 py-2',
-        lg: 'px-6 py-3 text-lg font-semibold',
+        sm: 'min-h-[38px] px-3 py-1.5 text-xs',
+        md: 'min-h-[44px] px-4 py-2 text-sm',
+        lg: 'min-h-[48px] px-5 py-3 text-base',
     };
 
     return (
         <button
             className={cn(
-                'rounded-lg transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed',
+                'rounded-xl transition-all duration-150 enabled:active:translate-y-px disabled:opacity-45 disabled:cursor-not-allowed',
                 variants[variant],
                 sizes[size],
-                className
+                className,
             )}
             {...props}
         />

@@ -32,6 +32,7 @@ import {
     VolumeX,
     LogOut,
     X,
+    Plus,
 } from 'lucide-react';
 
 const inviteUrlFor = (code: string) => {
@@ -72,71 +73,104 @@ const GameLobby: React.FC<GameLobbyProps> = ({
     const breakdown = roleCountsFor(previewCount);
 
     return (
-        <div className="w-full max-w-2xl mx-auto space-y-6">
-            <div className="text-center space-y-3">
-                <h2 className="text-xl text-slate-400 uppercase tracking-widest">Operation Lobby</h2>
-                <div className="flex items-center justify-center gap-2 flex-wrap">
-                    <div className="text-4xl sm:text-5xl font-mono font-bold tracking-[0.18em] text-blue-400">
-                        {room.roomId}
+        <div className="w-full max-w-2xl mx-auto space-y-5" data-enter>
+            {/* Lobby Banner */}
+            <section className="st-room-banner p-5 sm:p-6">
+                <img
+                    src={`${import.meta.env.BASE_URL}images/council-banner.webp`}
+                    alt=""
+                    className="st-room-banner-art"
+                />
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <p className="font-mono-code text-[11px] uppercase tracking-[0.2em] text-[#ff8666]">
+                            Operation Lobby
+                        </p>
+                        <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#eff0f1] mt-1">
+                            Assemble Agents
+                        </h1>
+                        <p className="text-xs text-[#b5b8c0] mt-1.5">
+                            Share the code or QR. Empty rooms stay open 15 min for disconnects.
+                        </p>
                     </div>
-                    <Button variant="ghost" size="sm" onClick={onCopyInvite} title="Copy invite link" aria-label="Copy invite link">
-                        {copied ? <Check className="w-5 h-5 text-green-400" /> : <Copy className="w-5 h-5" />}
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={onOpenQr} title="Show QR Code" aria-label="Show QR Code">
-                        <QrCode className="w-5 h-5" />
-                    </Button>
+                    <div className="flex items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onClick={onCopyInvite}
+                            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-xl bg-[#16171a]/90 border border-[#4e535c] hover:border-[#ff4a1f] font-mono-code text-lg font-bold tracking-[0.2em] text-[#eff0f1] transition-colors"
+                        >
+                            <span>{room.roomId}</span>
+                            {copied ? <Check className="w-4 h-4 text-[#72cf96]" /> : <Copy className="w-4 h-4 text-[#ff8666]" />}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onOpenQr}
+                            aria-label="Show QR Code"
+                            className="w-[44px] h-[44px] rounded-xl bg-[#16171a]/90 border border-[#4e535c] hover:border-[#ff4a1f] grid place-items-center text-[#eff0f1] transition-colors"
+                        >
+                            <QrCode className="w-5 h-5" />
+                        </button>
+                    </div>
                 </div>
-                <p className="text-sm text-slate-400">
-                    Share the code or QR with agents. Empty rooms stay open 15 min for disconnects.
-                </p>
+            </section>
+
+            {/* Role Lineup Strip */}
+            <div className="st-card p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#9c9ea3]">
+                    {players.length < room.minPlayers ? `${previewCount}-agent lineup` : `${players.length}-agent lineup`}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                    <span className="px-2.5 py-1 rounded-full bg-[#162234] border border-[#385c8c] text-[#8bbcf8] font-semibold">
+                        {breakdown.guardians} Guardians
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-[#2e1915] border border-[#943622] text-[#ff9c82] font-semibold">
+                        {breakdown.shadows} {breakdown.shadows === 1 ? 'Shadow' : 'Shadows'}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-[#ff4a1f]/20 border border-[#ff4a1f] text-[#ffb6a3] font-semibold">
+                        1 Secret Threat
+                    </span>
+                </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-                <span className="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
-                    {players.length < room.minPlayers ? `${previewCount}-agent preview:` : `${players.length} agents:`}
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-blue-950/70 border border-blue-700/60 text-blue-300 font-semibold">
-                    {breakdown.guardians} Guardians
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-red-950/70 border border-red-800/60 text-red-300 font-semibold">
-                    {breakdown.shadows} {breakdown.shadows === 1 ? 'Shadow' : 'Shadows'}
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-red-900/70 border border-red-500/70 text-red-100 font-semibold">
-                    1 Secret Threat
-                </span>
-            </div>
-
-            <Card>
-                <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-xl font-semibold flex items-center gap-2">
-                        <Users className="w-5 h-5" />
+            {/* Agents Roster */}
+            <Card className="p-4 sm:p-5">
+                <div className="flex justify-between items-center mb-3.5">
+                    <h2 className="font-display font-bold text-lg text-[#eff0f1] flex items-center gap-2">
+                        <Users className="w-4 h-4 text-[#ff4a1f]" />
                         Agents ({players.length}/{room.maxPlayers})
-                    </h3>
+                    </h2>
                     {isHost && (
-                        <span className="text-xs bg-blue-900/50 text-blue-300 px-2 py-1 rounded">
-                            You are the Host
+                        <span className="font-mono-code text-[10px] uppercase tracking-wider bg-[#2a2d31] text-[#e8bc6a] border border-[#5c4f33] px-2 py-1 rounded-md">
+                            Host Control
                         </span>
                     )}
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {players.map((p) => (
                         <div
                             key={p.uid}
-                            className={`flex items-center p-3 bg-slate-900/50 rounded-lg border border-slate-700/60 ${
-                                p.online ? '' : 'opacity-60'
-                            }`}
+                            className={`flex items-center p-2.5 bg-[#1a1c1f] rounded-xl border ${
+                                p.uid === myUid ? 'border-[#ff4a1f]/60' : 'border-[#34373d]'
+                            } ${p.online ? '' : 'opacity-60'}`}
                         >
-                            <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center mr-3 font-bold text-slate-200 shrink-0">
+                            <div className="w-8 h-8 rounded-lg bg-[#2a2d31] border border-[#454952] flex items-center justify-center mr-3 font-display font-bold text-sm text-[#eff0f1] shrink-0">
                                 {p.displayName.charAt(0).toUpperCase()}
                             </div>
                             <div className="min-w-0 flex-1">
-                                <div className="font-medium truncate">
-                                    {p.displayName} {p.uid === myUid && <span className="text-yellow-400 text-xs">(You)</span>}
+                                <div className="text-sm font-semibold text-[#eff0f1] truncate">
+                                    {p.displayName} {p.uid === myUid && <span className="text-[#e8bc6a] text-xs">(You)</span>}
                                 </div>
-                                {!p.online && <div className="text-[11px] text-amber-400">Offline</div>}
+                                {!p.online && <div className="text-[11px] text-[#e8bc6a]">Offline</div>}
                             </div>
-                            {p.isHost && <span className="ml-2 text-xs text-yellow-500 font-bold">HOST</span>}
-                            {p.isBot && <span className="ml-2 text-xs text-blue-400 border border-blue-500/60 px-1.5 rounded">BOT</span>}
+                            {p.isHost && (
+                                <span className="ml-2 font-mono-code text-[10px] text-[#e8bc6a] font-bold">HOST</span>
+                            )}
+                            {p.isBot && (
+                                <span className="ml-2 font-mono-code text-[10px] text-[#8bbcf8] bg-[#162234] border border-[#385c8c] px-1.5 py-0.5 rounded">
+                                    BOT
+                                </span>
+                            )}
                             {isHost && p.uid !== myUid && (
                                 <button
                                     type="button"
@@ -144,7 +178,7 @@ const GameLobby: React.FC<GameLobbyProps> = ({
                                     disabled={busy}
                                     aria-label={`Remove ${p.displayName}`}
                                     title={`Remove ${p.displayName}`}
-                                    className="ml-2 p-1 rounded text-slate-400 hover:text-red-400 hover:bg-red-950/50 transition-colors"
+                                    className="ml-2 w-7 h-7 rounded-lg grid place-items-center text-[#9c9ea3] hover:text-[#ff4a1f] hover:bg-[#2e1915] transition-colors"
                                 >
                                     <X className="w-4 h-4" />
                                 </button>
@@ -152,35 +186,41 @@ const GameLobby: React.FC<GameLobbyProps> = ({
                         </div>
                     ))}
                     {Array.from({ length: Math.max(0, room.minPlayers - players.length) }).map((_, i) => (
-                        <div key={`empty-${i}`} className="p-3 rounded-lg border border-dashed border-slate-700 flex items-center justify-center text-slate-500 text-sm">
-                            Waiting for agent...
+                        <div
+                            key={`empty-${i}`}
+                            className="p-3 rounded-xl border border-dashed border-[#363940] flex items-center justify-center text-[#70747d] text-xs font-mono-code"
+                        >
+                            Open slot…
                         </div>
                     ))}
                 </div>
             </Card>
 
             {isHost ? (
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2.5">
                     <Button
-                        className="w-full py-4 text-xl flex items-center justify-center gap-2"
+                        size="lg"
+                        className="w-full flex items-center justify-center gap-2"
                         disabled={busy || players.length < room.minPlayers}
                         onClick={onStart}
                     >
-                        <Play className="w-6 h-6" />
+                        <Play className="w-5 h-5" />
                         Initialize Operation
                     </Button>
                     <Button
-                        variant="ghost"
-                        className="w-full text-slate-300 hover:text-white border border-slate-700/70"
+                        variant="secondary"
+                        size="lg"
+                        className="w-full sm:w-auto flex items-center justify-center gap-1.5"
                         onClick={onAddBot}
                         disabled={busy || players.length >= room.maxPlayers}
                     >
-                        + Add AI Agent
+                        <Plus className="w-4 h-4" />
+                        Add AI Agent
                     </Button>
                 </div>
             ) : (
-                <div className="text-center text-slate-400 animate-pulse">
-                    Waiting for host to initiate operation...
+                <div className="st-card p-3.5 text-center text-xs font-mono-code text-[#9c9ea3]">
+                    Waiting for host to initialize operation…
                 </div>
             )}
         </div>
@@ -230,7 +270,7 @@ export const GameRoom: React.FC = () => {
                         return;
                     } catch (joinErr) {
                         setSavedRoom('');
-                        navigate('/lobby', {
+                        navigate('/', {
                             replace: true,
                             state: { notice: joinErr instanceof Error ? joinErr.message : 'Could not join operation.' },
                         });
@@ -238,7 +278,7 @@ export const GameRoom: React.FC = () => {
                     }
                 }
                 setSavedRoom('');
-                navigate('/lobby', { replace: true, state: { notice: err.message } });
+                navigate('/', { replace: true, state: { notice: err.message } });
             } else {
                 setLive(false);
             }
@@ -289,7 +329,7 @@ export const GameRoom: React.FC = () => {
 
     const handleLeave = async () => {
         if (!snapshot) {
-            navigate('/lobby');
+            navigate('/');
             return;
         }
         setBusy(true);
@@ -299,7 +339,7 @@ export const GameRoom: React.FC = () => {
             setSavedRoom('');
         } finally {
             setBusy(false);
-            navigate('/lobby');
+            navigate('/');
         }
     };
 
@@ -325,32 +365,27 @@ export const GameRoom: React.FC = () => {
     if (!snapshot) {
         return (
             <Layout>
-                <div className="min-h-[50vh] flex flex-col items-center justify-center text-white">
-                    <Loader2 className="w-10 h-10 animate-spin mb-4 text-blue-500" />
-                    <div className="text-center">
-                        <h2 className="text-2xl font-bold mb-2">Loading Operation...</h2>
-                        <p className="text-slate-400">Connecting to secure channel {code}</p>
-                    </div>
+                <div className="min-h-[60vh] flex flex-col items-center justify-center text-[#eff0f1]">
+                    <Loader2 className="w-9 h-9 animate-spin mb-4 text-[#ff4a1f]" />
+                    <h2 className="font-display font-bold text-xl">Connecting to Channel {code}</h2>
+                    <p className="text-xs text-[#9c9ea3] mt-1 font-mono-code">Verifying credentials…</p>
                 </div>
             </Layout>
         );
     }
 
     const { room, me, players, logs } = snapshot;
-
-    const getAtmosphereClass = () => {
-        if (room.turnPhase === 'game_over') return 'bg-slate-900';
-        if (room.shadowPolicies > room.guardianPolicies) {
-            return 'bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 shadow-[inset_0_0_100px_rgba(220,38,38,0.2)]';
-        }
-        if (room.guardianPolicies > room.shadowPolicies) {
-            return 'bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 shadow-[inset_0_0_100px_rgba(37,99,235,0.2)]';
-        }
-        return '';
-    };
+    const atmosphere =
+        room.turnPhase === 'game_over'
+            ? 'neutral'
+            : room.shadowPolicies > room.guardianPolicies
+                ? 'shadow'
+                : room.guardianPolicies > room.shadowPolicies
+                    ? 'guardian'
+                    : 'neutral';
 
     return (
-        <Layout className={getAtmosphereClass()}>
+        <Layout atmosphere={atmosphere}>
             <RulesModal isOpen={showRules} onClose={() => setShowRules(false)} />
             <QrInviteModal
                 isOpen={showQr}
@@ -360,21 +395,22 @@ export const GameRoom: React.FC = () => {
             />
 
             {/* Room Top Bar */}
-            <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800/80 flex-wrap">
-                <div className="flex items-center gap-2">
+            <header className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-[#2e3137] flex-wrap">
+                <div className="flex items-center gap-1.5">
                     <button
                         type="button"
                         onClick={handleCopyInvite}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-xs font-mono font-bold tracking-widest text-blue-300 hover:border-blue-500"
+                        aria-label="Copy invite link"
+                        className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[#222427] border border-[#3d4149] hover:border-[#ff4a1f] font-mono-code text-xs font-bold tracking-[0.16em] text-[#eff0f1] transition-colors"
                     >
-                        {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copied ? <Check className="w-3.5 h-3.5 text-[#72cf96]" /> : <Copy className="w-3.5 h-3.5 text-[#ff8666]" />}
                         {room.roomId}
                     </button>
                     <button
                         type="button"
                         onClick={() => setShowQr(true)}
                         aria-label="Open QR invite"
-                        className="p-2 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500"
+                        className="w-[40px] h-[40px] rounded-xl bg-[#222427] border border-[#3d4149] hover:border-[#ff4a1f] grid place-items-center text-[#c5c8ce] hover:text-white transition-colors"
                     >
                         <QrCode className="w-4 h-4" />
                     </button>
@@ -382,7 +418,7 @@ export const GameRoom: React.FC = () => {
                         type="button"
                         onClick={() => setShowRules(true)}
                         aria-label="How to Play"
-                        className="p-2 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-yellow-400 hover:border-slate-500"
+                        className="w-[40px] h-[40px] rounded-xl bg-[#222427] border border-[#3d4149] hover:border-[#ff4a1f] grid place-items-center text-[#c5c8ce] hover:text-[#e8bc6a] transition-colors"
                     >
                         <HelpCircle className="w-4 h-4" />
                     </button>
@@ -391,36 +427,36 @@ export const GameRoom: React.FC = () => {
                         onClick={handleToggleSound}
                         aria-label={soundOn ? 'Mute audio' : 'Enable audio'}
                         aria-pressed={soundOn}
-                        className="p-2 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500"
+                        className="w-[40px] h-[40px] rounded-xl bg-[#222427] border border-[#3d4149] hover:border-[#ff4a1f] grid place-items-center text-[#c5c8ce] hover:text-white transition-colors"
                     >
-                        {soundOn ? <Volume2 className="w-4 h-4 text-blue-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
+                        {soundOn ? <Volume2 className="w-4 h-4 text-[#ff8666]" /> : <VolumeX className="w-4 h-4 text-[#70747d]" />}
                     </button>
                 </div>
 
-                <div className="flex items-center gap-3">
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${live ? 'text-green-400' : 'text-slate-400'}`}>
-                        <span className={`w-2 h-2 rounded-full ${live ? 'bg-green-400' : 'bg-amber-400 animate-pulse'}`} />
+                <div className="flex items-center gap-2.5">
+                    <span className={`inline-flex items-center gap-1.5 font-mono-code text-[11px] ${live ? 'text-[#72cf96]' : 'text-[#9c9ea3]'}`}>
+                        <span className={`w-2 h-2 rounded-full ${live ? 'bg-[#72cf96]' : 'bg-[#e8bc6a] animate-pulse'}`} />
                         {live ? 'Live' : 'Syncing'}
                     </span>
                     <button
                         type="button"
                         onClick={handleLeave}
                         disabled={busy}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-red-400 px-2 py-1.5"
+                        className="inline-flex items-center gap-1 min-h-[40px] px-2.5 rounded-xl text-xs font-semibold text-[#a6a9b0] hover:text-[#ff4a1f] hover:bg-[#2e1915] transition-colors"
                     >
                         <LogOut className="w-3.5 h-3.5" />
                         Leave
                     </button>
                 </div>
-            </div>
+            </header>
 
             {error && (
                 <div
                     role="alert"
-                    className="mb-4 px-4 py-2.5 rounded-lg bg-red-950/60 border border-red-700/60 text-sm text-red-200 flex items-center justify-between gap-2"
+                    className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#2e1915] border border-[#943622] text-xs text-[#ffd2c6] flex items-center justify-between gap-2"
                 >
                     <span>{error}</span>
-                    <button type="button" onClick={() => setError('')} className="text-red-300 hover:text-white">
+                    <button type="button" onClick={() => setError('')} className="text-[#ff9c82] hover:text-white">
                         <X className="w-4 h-4" />
                     </button>
                 </div>

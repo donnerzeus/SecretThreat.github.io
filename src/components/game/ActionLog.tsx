@@ -18,20 +18,22 @@ export const ActionLog: React.FC<ActionLogProps> = ({ logs }) => {
     }, [logs]);
 
     return (
-        <div className="bg-slate-900/80 border border-slate-700 rounded-lg p-4 h-52 flex flex-col">
-            <h3 className="text-xs font-bold text-slate-400 uppercase mb-2">Mission Log</h3>
-            <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-2 pr-2 text-sm font-mono">
-                {logs.length === 0 && <p className="text-slate-600 italic">No activity recorded.</p>}
+        <div className="st-card p-4 flex flex-col max-h-60">
+            <h3 className="font-mono-code text-[11px] font-semibold text-[#9c9ea3] uppercase tracking-wider mb-2.5">
+                Mission Log
+            </h3>
+            <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs">
+                {logs.length === 0 && <p className="text-[#70747d] italic">No activity recorded.</p>}
                 {logs.map((log) => (
                     <div
                         key={log.id}
-                        className={`p-2 rounded border-l-2 ${
-                            log.type === 'info' ? 'border-blue-500 bg-blue-900/20 text-blue-200' : ''
-                        } ${log.type === 'success' ? 'border-green-500 bg-green-900/20 text-green-200' : ''} ${
-                            log.type === 'danger' ? 'border-red-500 bg-red-900/20 text-red-200' : ''
-                        } ${log.type === 'warning' ? 'border-yellow-500 bg-yellow-900/20 text-yellow-200' : ''}`}
+                        className={`px-2.5 py-2 rounded-lg border-l-2 leading-relaxed ${
+                            log.type === 'info' ? 'border-[#5b9cf0] bg-[#162234]/70 text-[#d3e5ff]' : ''
+                        } ${log.type === 'success' ? 'border-[#72cf96] bg-[#172a20]/80 text-[#cdf5dc]' : ''} ${
+                            log.type === 'danger' ? 'border-[#ff4a1f] bg-[#2e1915]/85 text-[#ffd2c6]' : ''
+                        } ${log.type === 'warning' ? 'border-[#e8bc6a] bg-[#2d2515]/80 text-[#f5dfb3]' : ''}`}
                     >
-                        <span className="opacity-50 text-[10px] mr-2">
+                        <span className="font-mono-code opacity-55 text-[10px] mr-2">
                             {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                         {log.message}
