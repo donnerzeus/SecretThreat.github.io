@@ -19,6 +19,7 @@ import { Card } from '../components/ui/Card';
 import { GameBoard } from '../components/game/GameBoard';
 import { QrInviteModal } from '../components/game/QrInviteModal';
 import { RulesModal } from '../components/game/RulesModal';
+import { trServer } from '../i18n';
 import { isSoundEnabled, setSoundEnabled, useGameSounds } from '../hooks/useGameSounds';
 import {
     Users,
@@ -84,13 +85,13 @@ const GameLobby: React.FC<GameLobbyProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
                         <p className="font-mono-code text-[11px] uppercase tracking-[0.2em] text-[#ff8666]">
-                            Operation Lobby
+                            Operasyon Lobisi
                         </p>
                         <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#eff0f1] mt-1">
-                            Assemble Agents
+                            Ajanları Topla
                         </h1>
                         <p className="text-xs text-[#b5b8c0] mt-1.5">
-                            Share the code or QR. Empty rooms stay open 15 min for disconnects.
+                            Kodu ya da QR’ı paylaş. Bağlantısı kopanlar için boş odalar 15 dk açık kalır.
                         </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -105,7 +106,7 @@ const GameLobby: React.FC<GameLobbyProps> = ({
                         <button
                             type="button"
                             onClick={onOpenQr}
-                            aria-label="Show QR Code"
+                            aria-label="QR kodu göster"
                             className="w-[44px] h-[44px] rounded-xl bg-[#16171a]/90 border border-[#4e535c] hover:border-[#ff4a1f] grid place-items-center text-[#eff0f1] transition-colors"
                         >
                             <QrCode className="w-5 h-5" />
@@ -117,17 +118,17 @@ const GameLobby: React.FC<GameLobbyProps> = ({
             {/* Role Lineup Strip */}
             <div className="st-card p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#9c9ea3]">
-                    {players.length < room.minPlayers ? `${previewCount}-agent lineup` : `${players.length}-agent lineup`}
+                    {players.length < room.minPlayers ? `${previewCount} ajanlık dağılım` : `${players.length} ajanlık dağılım`}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                     <span className="px-2.5 py-1 rounded-full bg-[#162234] border border-[#385c8c] text-[#8bbcf8] font-semibold">
-                        {breakdown.guardians} Guardians
+                        {breakdown.guardians} Muhafız
                     </span>
                     <span className="px-2.5 py-1 rounded-full bg-[#2e1915] border border-[#943622] text-[#ff9c82] font-semibold">
-                        {breakdown.shadows} {breakdown.shadows === 1 ? 'Shadow' : 'Shadows'}
+                        {breakdown.shadows} Gölge
                     </span>
                     <span className="px-2.5 py-1 rounded-full bg-[#ff4a1f]/20 border border-[#ff4a1f] text-[#ffb6a3] font-semibold">
-                        1 Secret Threat
+                        1 Gizli Tehdit
                     </span>
                 </div>
             </div>
@@ -137,11 +138,11 @@ const GameLobby: React.FC<GameLobbyProps> = ({
                 <div className="flex justify-between items-center mb-3.5">
                     <h2 className="font-display font-bold text-lg text-[#eff0f1] flex items-center gap-2">
                         <Users className="w-4 h-4 text-[#ff4a1f]" />
-                        Agents ({players.length}/{room.maxPlayers})
+                        Ajanlar ({players.length}/{room.maxPlayers})
                     </h2>
                     {isHost && (
                         <span className="font-mono-code text-[10px] uppercase tracking-wider bg-[#2a2d31] text-[#e8bc6a] border border-[#5c4f33] px-2 py-1 rounded-md">
-                            Host Control
+                            Kurucu Kontrolü
                         </span>
                     )}
                 </div>
@@ -159,12 +160,12 @@ const GameLobby: React.FC<GameLobbyProps> = ({
                             </div>
                             <div className="min-w-0 flex-1">
                                 <div className="text-sm font-semibold text-[#eff0f1] truncate">
-                                    {p.displayName} {p.uid === myUid && <span className="text-[#e8bc6a] text-xs">(You)</span>}
+                                    {p.displayName} {p.uid === myUid && <span className="text-[#e8bc6a] text-xs">(Sen)</span>}
                                 </div>
-                                {!p.online && <div className="text-[11px] text-[#e8bc6a]">Offline</div>}
+                                {!p.online && <div className="text-[11px] text-[#e8bc6a]">Çevrimdışı</div>}
                             </div>
                             {p.isHost && (
-                                <span className="ml-2 font-mono-code text-[10px] text-[#e8bc6a] font-bold">HOST</span>
+                                <span className="ml-2 font-mono-code text-[10px] text-[#e8bc6a] font-bold">KURUCU</span>
                             )}
                             {p.isBot && (
                                 <span className="ml-2 font-mono-code text-[10px] text-[#8bbcf8] bg-[#162234] border border-[#385c8c] px-1.5 py-0.5 rounded">
@@ -176,8 +177,8 @@ const GameLobby: React.FC<GameLobbyProps> = ({
                                     type="button"
                                     onClick={() => onKick(p.uid)}
                                     disabled={busy}
-                                    aria-label={`Remove ${p.displayName}`}
-                                    title={`Remove ${p.displayName}`}
+                                    aria-label={`${p.displayName} adlı ajanı çıkar`}
+                                    title={`${p.displayName} adlı ajanı çıkar`}
                                     className="ml-2 w-7 h-7 rounded-lg grid place-items-center text-[#9c9ea3] hover:text-[#ff4a1f] hover:bg-[#2e1915] transition-colors"
                                 >
                                     <X className="w-4 h-4" />
@@ -190,7 +191,7 @@ const GameLobby: React.FC<GameLobbyProps> = ({
                             key={`empty-${i}`}
                             className="p-3 rounded-xl border border-dashed border-[#363940] flex items-center justify-center text-[#70747d] text-xs font-mono-code"
                         >
-                            Open slot…
+                            Boş yer…
                         </div>
                     ))}
                 </div>
@@ -205,7 +206,7 @@ const GameLobby: React.FC<GameLobbyProps> = ({
                         onClick={onStart}
                     >
                         <Play className="w-5 h-5" />
-                        Initialize Operation
+                        Operasyonu Başlat
                     </Button>
                     <Button
                         variant="secondary"
@@ -215,12 +216,12 @@ const GameLobby: React.FC<GameLobbyProps> = ({
                         disabled={busy || players.length >= room.maxPlayers}
                     >
                         <Plus className="w-4 h-4" />
-                        Add AI Agent
+                        Yapay Zekâ Ajanı Ekle
                     </Button>
                 </div>
             ) : (
                 <div className="st-card p-3.5 text-center text-xs font-mono-code text-[#9c9ea3]">
-                    Waiting for host to initialize operation…
+                    Kurucunun operasyonu başlatması bekleniyor…
                 </div>
             )}
         </div>
@@ -272,7 +273,7 @@ export const GameRoom: React.FC = () => {
                         setSavedRoom('');
                         navigate('/', {
                             replace: true,
-                            state: { notice: joinErr instanceof Error ? joinErr.message : 'Could not join operation.' },
+                            state: { notice: joinErr instanceof Error ? joinErr.message : 'Operasyona katılınamadı.' },
                         });
                         return;
                     }
@@ -321,7 +322,7 @@ export const GameRoom: React.FC = () => {
             setSnapshot(next);
             if (next.notice) setError(next.notice);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Action failed.');
+            setError(err instanceof Error ? err.message : 'İşlem yapılamadı.');
         } finally {
             setBusy(false);
         }
@@ -350,7 +351,7 @@ export const GameRoom: React.FC = () => {
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch {
-            setError(`Operation code: ${snapshot.room.roomId}`);
+            setError(`Operasyon kodu: ${snapshot.room.roomId}`);
         }
     };
 
@@ -367,8 +368,8 @@ export const GameRoom: React.FC = () => {
             <Layout>
                 <div className="min-h-[60vh] flex flex-col items-center justify-center text-[#eff0f1]">
                     <Loader2 className="w-9 h-9 animate-spin mb-4 text-[#ff4a1f]" />
-                    <h2 className="font-display font-bold text-xl">Connecting to Channel {code}</h2>
-                    <p className="text-xs text-[#9c9ea3] mt-1 font-mono-code">Verifying credentials…</p>
+                    <h2 className="font-display font-bold text-xl">{code} odasına bağlanılıyor</h2>
+                    <p className="text-xs text-[#9c9ea3] mt-1 font-mono-code">Kimlik doğrulanıyor…</p>
                 </div>
             </Layout>
         );
@@ -400,7 +401,7 @@ export const GameRoom: React.FC = () => {
                     <button
                         type="button"
                         onClick={handleCopyInvite}
-                        aria-label="Copy invite link"
+                        aria-label="Davet linkini kopyala"
                         className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[#222427] border border-[#3d4149] hover:border-[#ff4a1f] font-mono-code text-xs font-bold tracking-[0.16em] text-[#eff0f1] transition-colors"
                     >
                         {copied ? <Check className="w-3.5 h-3.5 text-[#72cf96]" /> : <Copy className="w-3.5 h-3.5 text-[#ff8666]" />}
@@ -409,7 +410,7 @@ export const GameRoom: React.FC = () => {
                     <button
                         type="button"
                         onClick={() => setShowQr(true)}
-                        aria-label="Open QR invite"
+                        aria-label="QR davetini aç"
                         className="w-[40px] h-[40px] rounded-xl bg-[#222427] border border-[#3d4149] hover:border-[#ff4a1f] grid place-items-center text-[#c5c8ce] hover:text-white transition-colors"
                     >
                         <QrCode className="w-4 h-4" />
@@ -417,7 +418,7 @@ export const GameRoom: React.FC = () => {
                     <button
                         type="button"
                         onClick={() => setShowRules(true)}
-                        aria-label="How to Play"
+                        aria-label="Nasıl oynanır"
                         className="w-[40px] h-[40px] rounded-xl bg-[#222427] border border-[#3d4149] hover:border-[#ff4a1f] grid place-items-center text-[#c5c8ce] hover:text-[#e8bc6a] transition-colors"
                     >
                         <HelpCircle className="w-4 h-4" />
@@ -425,7 +426,7 @@ export const GameRoom: React.FC = () => {
                     <button
                         type="button"
                         onClick={handleToggleSound}
-                        aria-label={soundOn ? 'Mute audio' : 'Enable audio'}
+                        aria-label={soundOn ? 'Sesi kapat' : 'Sesi aç'}
                         aria-pressed={soundOn}
                         className="w-[40px] h-[40px] rounded-xl bg-[#222427] border border-[#3d4149] hover:border-[#ff4a1f] grid place-items-center text-[#c5c8ce] hover:text-white transition-colors"
                     >
@@ -436,7 +437,7 @@ export const GameRoom: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                     <span className={`inline-flex items-center gap-1.5 font-mono-code text-[11px] ${live ? 'text-[#72cf96]' : 'text-[#9c9ea3]'}`}>
                         <span className={`w-2 h-2 rounded-full ${live ? 'bg-[#72cf96]' : 'bg-[#e8bc6a] animate-pulse'}`} />
-                        {live ? 'Live' : 'Syncing'}
+                        {live ? 'Canlı' : 'Eşitleniyor'}
                     </span>
                     <button
                         type="button"
@@ -445,7 +446,7 @@ export const GameRoom: React.FC = () => {
                         className="inline-flex items-center gap-1 min-h-[40px] px-2.5 rounded-xl text-xs font-semibold text-[#a6a9b0] hover:text-[#ff4a1f] hover:bg-[#2e1915] transition-colors"
                     >
                         <LogOut className="w-3.5 h-3.5" />
-                        Leave
+                        Çık
                     </button>
                 </div>
             </header>
@@ -455,7 +456,7 @@ export const GameRoom: React.FC = () => {
                     role="alert"
                     className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#2e1915] border border-[#943622] text-xs text-[#ffd2c6] flex items-center justify-between gap-2"
                 >
-                    <span>{error}</span>
+                    <span>{trServer(error)}</span>
                     <button type="button" onClick={() => setError('')} className="text-[#ff9c82] hover:text-white">
                         <X className="w-4 h-4" />
                     </button>
