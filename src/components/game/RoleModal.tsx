@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Role, Team } from '../../types';
 import { Button } from '../ui/Button';
+import { roleLabel } from '../../i18n';
 import { Shield, Skull, Crown, Eye, X } from 'lucide-react';
 
 interface RoleModalProps {
@@ -37,17 +38,17 @@ export const RoleModal: React.FC<RoleModalProps> = ({
                 <button
                     type="button"
                     onClick={onClose}
-                    aria-label="Hide identity briefing"
+                    aria-label="Kimlik bilgisini gizle"
                     className="absolute top-4 right-4 w-9 h-9 rounded-lg bg-[#2a2d31] border border-[#454952] grid place-items-center text-[#a6a9b0] hover:text-white"
                 >
                     <X className="w-4 h-4" />
                 </button>
 
                 <p className="font-mono-code text-[11px] uppercase tracking-[0.18em] text-[#ff8666] mb-1">
-                    Classified Dossier
+                    Gizli Dosya
                 </p>
                 <h2 id="briefing-title" className="font-display font-bold text-2xl text-[#eff0f1] mb-4">
-                    CONFIDENTIAL BRIEFING
+                    GİZLİ BRİFİNG
                 </h2>
 
                 <div
@@ -62,50 +63,50 @@ export const RoleModal: React.FC<RoleModalProps> = ({
                     {role === 'SecretThreat' && <Crown className="w-14 h-14 text-[#ff4a1f] mx-auto mb-2.5" />}
 
                     <p className="font-mono-code text-[11px] uppercase tracking-[0.15em] text-[#c5c8ce]">
-                        {isGuardian ? 'Guardian Faction' : 'Shadow Faction'}
+                        {isGuardian ? 'Muhafız Tarafı' : 'Gölge Tarafı'}
                     </p>
                     <h3 className={`font-display font-bold text-3xl uppercase mt-1 ${isGuardian ? 'text-[#8bbcf8]' : 'text-[#ff8666]'}`}>
-                        {role === 'SecretThreat' ? 'Secret Threat' : role}
+                        {roleLabel(role)}
                     </h3>
                     <p className="text-xs text-[#d0d3da] mt-2 leading-relaxed">
                         {isGuardian
-                            ? 'Enact 5 Guardian policies or execute the Secret Threat.'
-                            : 'Enact 6 Shadow policies or elect the Secret Threat as Chancellor after 3 Shadow policies.'}
+                            ? '5 Muhafız yasası geçir ya da Gizli Tehdit’i infaz et.'
+                            : '6 Gölge yasası geçir ya da 3 Gölge yasasından sonra Gizli Tehdit’i Şansölye seçtir.'}
                     </p>
                 </div>
 
                 <div className="bg-[#16171a] border border-[#34373d] p-3.5 rounded-xl mb-5 text-left">
                     <h4 className="font-mono-code text-[11px] font-semibold text-[#9c9ea3] uppercase mb-2 flex items-center gap-1.5">
-                        <Eye className="w-3.5 h-3.5 text-[#ff4a1f]" /> {isDead ? 'Ghost Mode Intel' : 'Eyes-Only Intel'}
+                        <Eye className="w-3.5 h-3.5 text-[#ff4a1f]" /> {isDead ? 'Hayalet Modu Bilgisi' : 'Sadece Senin Gözlerin İçin'}
                     </h4>
                     <ul className="space-y-1.5 text-xs text-[#d6d8de]">
                         {isDead ? (
                             <>
                                 {secretThreatName && (
-                                    <li className="text-[#ff8666] font-semibold">Secret Threat: {secretThreatName}</li>
+                                    <li className="text-[#ff8666] font-semibold">Gizli Tehdit: {secretThreatName}</li>
                                 )}
                                 {teammates?.map((line) => (
                                     <li key={line}>{line}</li>
                                 ))}
                             </>
                         ) : role === 'Guardian' ? (
-                            <li>You have no hidden intel. Watch voting records and policy claims closely.</li>
+                            <li>Gizli bir bilgin yok. Oyları ve kimin hangi yasayı attığını dikkatle izle.</li>
                         ) : role === 'SecretThreat' ? (
                             teammates && teammates.length > 0 ? (
-                                <li className="text-[#ff9c82]">Your Shadows: {teammates.join(', ')}</li>
+                                <li className="text-[#ff9c82]">Gölgelerin: {teammates.join(', ')}</li>
                             ) : (
-                                <li>You do not know who the Shadows are in 7+ agent games. Earn the table’s trust.</li>
+                                <li>7 ve üzeri ajanlı oyunlarda Gölgelerin kim olduğunu bilmezsin. Masanın güvenini kazan.</li>
                             )
                         ) : (
                             <>
                                 {secretThreatName && (
-                                    <li className="text-[#ff8666] font-semibold">Secret Threat: {secretThreatName}</li>
+                                    <li className="text-[#ff8666] font-semibold">Gizli Tehdit: {secretThreatName}</li>
                                 )}
                                 {teammates && teammates.length > 0 && (
-                                    <li className="text-[#ff9c82]">Fellow Shadows: {teammates.join(', ')}</li>
+                                    <li className="text-[#ff9c82]">Diğer Gölgeler: {teammates.join(', ')}</li>
                                 )}
                                 {!secretThreatName && (!teammates || teammates.length === 0) && (
-                                    <li>Work covertly to install the Secret Threat.</li>
+                                    <li>Gizli Tehdit’i iktidara taşımak için gizlice çalış.</li>
                                 )}
                             </>
                         )}
@@ -113,7 +114,7 @@ export const RoleModal: React.FC<RoleModalProps> = ({
                 </div>
 
                 <Button onClick={onClose} className="w-full" size="lg" variant="secondary">
-                    I Understand My Mission
+                    Görevimi Anladım
                 </Button>
             </div>
         </div>

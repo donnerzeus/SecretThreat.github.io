@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { trLog } from '../../i18n';
 import type { GameLog } from '../../types';
 
 interface ActionLogProps {
@@ -20,10 +21,10 @@ export const ActionLog: React.FC<ActionLogProps> = ({ logs }) => {
     return (
         <div className="st-card p-4 flex flex-col max-h-60">
             <h3 className="font-mono-code text-[11px] font-semibold text-[#9c9ea3] uppercase tracking-wider mb-2.5">
-                Mission Log
+                Operasyon Günlüğü
             </h3>
             <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs">
-                {logs.length === 0 && <p className="text-[#70747d] italic">No activity recorded.</p>}
+                {logs.length === 0 && <p className="text-[#70747d] italic">Henüz bir hareket yok.</p>}
                 {logs.map((log) => (
                     <div
                         key={log.id}
@@ -34,9 +35,9 @@ export const ActionLog: React.FC<ActionLogProps> = ({ logs }) => {
                         } ${log.type === 'warning' ? 'border-[#e8bc6a] bg-[#2d2515]/80 text-[#f5dfb3]' : ''}`}
                     >
                         <span className="font-mono-code opacity-55 text-[10px] mr-2">
-                            {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {new Date(log.createdAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
                         </span>
-                        {log.message}
+                        {trLog(log.message)}
                     </div>
                 ))}
             </div>

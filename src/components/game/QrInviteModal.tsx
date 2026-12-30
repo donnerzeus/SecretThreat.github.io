@@ -37,18 +37,18 @@ export const QrInviteModal: React.FC<QrInviteModalProps> = ({ isOpen, roomId, in
                 <button
                     type="button"
                     onClick={onClose}
-                    aria-label="Close QR modal"
+                    aria-label="QR penceresini kapat"
                     className="absolute top-4 right-4 w-9 h-9 rounded-lg bg-[#2a2d31] border border-[#454952] grid place-items-center text-[#a6a9b0] hover:text-white"
                 >
                     <X className="w-4 h-4" />
                 </button>
-                <p className="font-mono-code text-[11px] uppercase tracking-[0.18em] text-[#ff8666]">Instant Access</p>
+                <p className="font-mono-code text-[11px] uppercase tracking-[0.18em] text-[#ff8666]">Hızlı Giriş</p>
                 <h2 id="qr-modal-title" className="font-display font-bold text-2xl text-[#eff0f1] mt-0.5 mb-1.5">
-                    Join via QR
+                    QR ile Katıl
                 </h2>
-                <p className="text-xs text-[#9c9ea3] mb-4">Point any phone camera to join directly.</p>
+                <p className="text-xs text-[#9c9ea3] mb-4">Telefon kamerasını okut, doğrudan katıl.</p>
                 <div className="bg-white p-3 rounded-xl w-52 h-52 mx-auto mb-4 shadow-lg">
-                    <img src={svgDataUrl} alt={`QR code for room ${roomId}`} className="w-full h-full" />
+                    <img src={svgDataUrl} alt={`${roomId} odası için QR kodu`} className="w-full h-full" />
                 </div>
                 <div className="font-mono-code text-2xl font-bold tracking-[0.24em] text-[#ff4a1f] mb-4">
                     {roomId}
@@ -56,10 +56,10 @@ export const QrInviteModal: React.FC<QrInviteModalProps> = ({ isOpen, roomId, in
                 <div className="flex flex-col gap-2">
                     <Button onClick={handleCopy} className="w-full flex items-center justify-center gap-2">
                         {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                        {copied ? 'Invite Link Copied' : 'Copy Invite Link'}
+                        {copied ? 'Davet Linki Kopyalandı' : 'Davet Linkini Kopyala'}
                     </Button>
                     <Button variant="secondary" onClick={onClose} className="w-full">
-                        Close
+                        Kapat
                     </Button>
                 </div>
             </div>
