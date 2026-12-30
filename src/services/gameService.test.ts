@@ -24,12 +24,12 @@ describe('Secret Threat rules', () => {
 
     it('matches presidential power schedule by player count', () => {
         expect(shadowPowerLabel(1, 5)).toBeNull();
-        expect(shadowPowerLabel(1, 9)).toBe('Investigate');
-        expect(shadowPowerLabel(2, 5)).toBe('Investigate');
-        expect(shadowPowerLabel(3, 5)).toBe('Peek');
-        expect(shadowPowerLabel(3, 7)).toBe('Special Elec.');
-        expect(shadowPowerLabel(4, 5)).toBe('Execution');
-        expect(shadowPowerLabel(5, 5)).toBe('Exec + Veto');
+        expect(shadowPowerLabel(1, 9)).toBe('Soruşturma');
+        expect(shadowPowerLabel(2, 5)).toBe('Soruşturma');
+        expect(shadowPowerLabel(3, 5)).toBe('Gözetleme');
+        expect(shadowPowerLabel(3, 7)).toBe('Özel Seçim');
+        expect(shadowPowerLabel(4, 5)).toBe('İnfaz');
+        expect(shadowPowerLabel(5, 5)).toBe('İnfaz + Veto');
         expect(shadowPowerLabel(6, 5)).toBeNull();
     });
 

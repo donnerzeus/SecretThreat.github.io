@@ -7,6 +7,7 @@ import { Card } from '../ui/Card';
 import { RoleModal } from './RoleModal';
 import { Button } from '../ui/Button';
 import { ActionLog } from './ActionLog';
+import { policyLabel, roleLabel, teamLabel, trWinReason } from '../../i18n';
 import {
     canNominate,
     discardPolicy,
@@ -36,18 +37,18 @@ interface GameBoardProps {
 }
 
 const PHASE_TITLES: Record<Room['turnPhase'], string> = {
-    nominating: 'Chancellor Nomination',
-    voting: 'Government Election',
-    voting_results: 'Election Results',
-    legislating_president: 'Presidential Legislation',
-    legislating_chancellor: 'Chancellor Legislation',
-    veto_requested: 'Veto Requested',
-    pp_investigate: 'Investigate Loyalty',
-    pp_investigate_result: 'Investigation Report',
-    pp_execution: 'Executive Execution',
-    pp_special_election: 'Special Election',
-    pp_peek: 'Policy Peek',
-    game_over: 'Operation Complete',
+    nominating: 'Şansölye Adaylığı',
+    voting: 'Hükümet Seçimi',
+    voting_results: 'Seçim Sonuçları',
+    legislating_president: 'Başkan Yasa Seçiyor',
+    legislating_chancellor: 'Şansölye Yasa Seçiyor',
+    veto_requested: 'Veto İstendi',
+    pp_investigate: 'Sadakat Soruşturması',
+    pp_investigate_result: 'Soruşturma Raporu',
+    pp_execution: 'İnfaz',
+    pp_special_election: 'Özel Seçim',
+    pp_peek: 'Deste Gözetleme',
+    game_over: 'Operasyon Tamamlandı',
 };
 
 export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, busy, onAction, onLeave }) => {
@@ -85,7 +86,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
             if (p.role === 'SecretThreat') {
                 secretThreatName = p.displayName;
             } else if (!me.isAlive) {
-                teammates.push(`${p.displayName} (${p.role})`);
+                teammates.push(`${p.displayName} (${roleLabel(p.role)})`);
             } else if (p.role === 'Shadow') {
                 teammates.push(p.displayName);
             }
@@ -109,7 +110,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
     }, [room.turnPhase, room.winner]);
 
     const handleExecution = (targetUid: string, targetName: string) => {
-        if (window.confirm(`Execute ${targetName}? This cannot be undone.`)) {
+        if (window.confirm(`${targetName} infaz edilsin mi? Bu geri alınamaz.`)) {
             void onAction((stage) => performExecution(room.roomId, targetUid, stage));
         }
     };
@@ -129,29 +130,29 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                         className="st-room-banner-art"
                     />
                     <p className="font-mono-code text-xs uppercase tracking-[0.22em] text-[#e8bc6a]">
-                        Operation Concluded
+                        Operasyon Sona Erdi
                     </p>
                     <h1
                         className={`font-display font-bold text-4xl sm:text-5xl uppercase mt-1 ${
                             guardianWin ? 'text-[#8bbcf8]' : 'text-[#ff4a1f]'
                         }`}
                     >
-                        {room.winner} WIN!
+                        {teamLabel(room.winner)} KAZANDI!
                     </h1>
-                    <p className="text-sm text-[#d0d3da] mt-2">{room.winReason || 'The operation has ended.'}</p>
+                    <p className="text-sm text-[#d0d3da] mt-2">{trWinReason(room.winReason)}</p>
                 </section>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="space-y-4">
                         <Card className="p-4 sm:p-5">
-                            <h2 className="font-display font-bold text-lg text-[#eff0f1] mb-3">Mission Report</h2>
+                            <h2 className="font-display font-bold text-lg text-[#eff0f1] mb-3">Operasyon Raporu</h2>
                             <div className="grid grid-cols-2 gap-3 text-center">
                                 <div className="p-3 rounded-xl bg-[#162234] border border-[#385c8c]">
-                                    <div className="font-mono-code text-[10px] uppercase text-[#8bbcf8]">Guardians</div>
+                                    <div className="font-mono-code text-[10px] uppercase text-[#8bbcf8]">Muhafızlar</div>
                                     <div className="font-display font-bold text-2xl text-white mt-0.5">{room.guardianPolicies} / 5</div>
                                 </div>
                                 <div className="p-3 rounded-xl bg-[#2e1915] border border-[#943622]">
-                                    <div className="font-mono-code text-[10px] uppercase text-[#ff9c82]">Shadows</div>
+                                    <div className="font-mono-code text-[10px] uppercase text-[#ff9c82]">Gölgeler</div>
                                     <div className="font-display font-bold text-2xl text-white mt-0.5">{room.shadowPolicies} / 6</div>
                                 </div>
                             </div>
@@ -160,7 +161,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                     </div>
 
                     <Card className="p-4 sm:p-5">
-                        <h2 className="font-display font-bold text-lg text-[#eff0f1] mb-3">Operative Identities</h2>
+                        <h2 className="font-display font-bold text-lg text-[#eff0f1] mb-3">Ajanların Kimlikleri</h2>
                         <div className="space-y-2">
                             {players.map((p) => (
                                 <div key={p.uid} className="flex items-center justify-between gap-2 bg-[#1a1c1f] border border-[#34373d] px-3 py-2.5 rounded-xl">
@@ -177,7 +178,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                                         : 'bg-[#162234] text-[#8bbcf8] border border-[#385c8c]'
                                             }`}
                                         >
-                                            {p.role === 'SecretThreat' ? 'SECRET THREAT' : p.role.toUpperCase()}
+                                            {roleLabel(p.role).toLocaleUpperCase('tr-TR')}
                                         </span>
                                     )}
                                 </div>
@@ -195,11 +196,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                             className="w-full sm:w-auto px-8 flex items-center justify-center gap-2"
                         >
                             <RotateCcw className="w-4 h-4" />
-                            Play Again
+                            Tekrar Oyna
                         </Button>
                     )}
                     <Button variant="secondary" onClick={onLeave} disabled={busy} size="lg" className="w-full sm:w-auto px-8">
-                        Return to Lobby
+                        Ana Ekrana Dön
                     </Button>
                 </div>
             </div>
@@ -207,12 +208,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
     }
 
     const hint = (() => {
-        if (room.turnPhase === 'nominating' && isPresident) return 'Choose an eligible Chancellor candidate. Discuss face-to-face before locking in.';
-        if (room.turnPhase === 'voting' && !isPresident && me.isAlive) return 'Vote JA if you trust this pair, or NEIN to reject. Ballots reveal together.';
-        if (room.turnPhase === 'legislating_president' && isPresident) return 'Discard 1 policy. The remaining 2 pass secretly to the Chancellor.';
-        if (room.turnPhase === 'legislating_chancellor' && isChancellor) return 'Discard 1 policy. The remaining policy is enacted immediately.';
-        if (room.turnPhase === 'pp_investigate' && isPresident) return 'Inspect one agent to privately learn their team (Guardian or Shadow).';
-        if (room.turnPhase === 'pp_execution' && isPresident) return 'Eliminate an agent. Executing the Secret Threat wins immediately for Guardians.';
+        if (room.turnPhase === 'nominating' && isPresident) return 'Uygun bir Şansölye adayı seç. Karar vermeden önce masada konuşun.';
+        if (room.turnPhase === 'voting' && !isPresident && me.isAlive) return 'Bu ikiliye güveniyorsan EVET, güvenmiyorsan HAYIR de. Oylar aynı anda açılır.';
+        if (room.turnPhase === 'legislating_president' && isPresident) return '1 yasayı at. Kalan 2 yasa gizlice Şansölye’ye geçer.';
+        if (room.turnPhase === 'legislating_chancellor' && isChancellor) return '1 yasayı at. Kalan yasa hemen yürürlüğe girer.';
+        if (room.turnPhase === 'pp_investigate' && isPresident) return 'Bir ajanı seç, hangi tarafta olduğunu (Muhafız ya da Gölge) sadece sen öğren.';
+        if (room.turnPhase === 'pp_execution' && isPresident) return 'Bir ajanı oyundan çıkar. Gizli Tehdit’i infaz edersen Muhafızlar hemen kazanır.';
         return null;
     })();
 
@@ -241,16 +242,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                     <div>
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                             <span className="font-mono-code text-[10px] uppercase tracking-[0.18em] text-[#ff8666]">
-                                Active Phase
+                                Aktif Aşama
                             </span>
                             {presidentPlayer && (
                                 <span className="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[#2c2416] border border-[#6e5629] text-[#e8bc6a]">
-                                    PRES · {presidentPlayer.displayName}
+                                    BAŞKAN · {presidentPlayer.displayName}
                                 </span>
                             )}
                             {chancellorPlayer && (
                                 <span className="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[#162234] border border-[#385c8c] text-[#8bbcf8]">
-                                    CHAN · {chancellorPlayer.displayName}
+                                    ŞANSÖLYE · {chancellorPlayer.displayName}
                                 </span>
                             )}
                         </div>
@@ -267,14 +268,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                             className="inline-flex items-center justify-center gap-2 shrink-0 border-[#595e69]"
                         >
                             <Eye className="w-4 h-4 text-[#ff4a1f]" />
-                            <span>{me.isAlive ? 'Secret Dossier' : 'Ghost Intel'}</span>
+                            <span>{me.isAlive ? 'Gizli Dosyam' : 'Hayalet Bilgisi'}</span>
                         </Button>
                     )}
                 </div>
 
                 <div className="grid grid-cols-4 border-t border-[#373a40] bg-[#16171a]/85 text-center divide-x divide-[#2d3036]">
                     <div className="py-2 px-1">
-                        <div className="font-mono-code text-[9px] uppercase text-[#8f939c]">Tracker</div>
+                        <div className="font-mono-code text-[9px] uppercase text-[#8f939c]">Sayaç</div>
                         <div className="flex justify-center gap-1 mt-1">
                             {[0, 1, 2].map((i) => (
                                 <span
@@ -285,17 +286,17 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                         </div>
                     </div>
                     <div className="py-2 px-1">
-                        <div className="font-mono-code text-[9px] uppercase text-[#8f939c]">Deck</div>
+                        <div className="font-mono-code text-[9px] uppercase text-[#8f939c]">Deste</div>
                         <div className="font-mono-code text-sm font-bold text-[#eff0f1]">{room.deckCount}</div>
                     </div>
                     <div className="py-2 px-1">
-                        <div className="font-mono-code text-[9px] uppercase text-[#8f939c]">Discard</div>
+                        <div className="font-mono-code text-[9px] uppercase text-[#8f939c]">Atılan</div>
                         <div className="font-mono-code text-sm font-bold text-[#eff0f1]">{room.discardCount}</div>
                     </div>
                     <div className="py-2 px-1">
                         <div className="font-mono-code text-[9px] uppercase text-[#8f939c]">Veto</div>
                         <div className={`font-mono-code text-[11px] font-bold mt-0.5 ${room.vetoPowerUnlocked ? 'text-[#72cf96]' : 'text-[#70747d]'}`}>
-                            {room.vetoPowerUnlocked ? 'READY' : 'LOCKED'}
+                            {room.vetoPowerUnlocked ? 'AÇIK' : 'KİLİTLİ'}
                         </div>
                     </div>
                 </div>
@@ -303,7 +304,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
 
             {!me.isAlive && (
                 <div className="px-3.5 py-2.5 rounded-xl bg-[#2e1915] border border-[#943622] text-xs text-[#ffd2c6] text-center">
-                    Ghost Mode active — you were eliminated. Tap Ghost Intel to view all roles silently.
+                    Hayalet modundasın, oyundan elendin. Herkesin rolünü görmek için Hayalet Bilgisi’ne dokun; sessiz kal.
                 </div>
             )}
 
@@ -315,7 +316,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                             type="button"
                             onClick={toggleTutorial}
                             className="text-xs text-[#8bbcf8] hover:text-white shrink-0 px-1"
-                            aria-label="Hide hints"
+                            aria-label="İpuçlarını gizle"
                         >
                             ✕
                         </button>
@@ -327,7 +328,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                             onClick={toggleTutorial}
                             className="text-[11px] font-mono-code text-[#8f939c] hover:text-[#eff0f1]"
                         >
-                            Show tactical hint
+                            İpucunu göster
                         </button>
                     </div>
                 )
@@ -344,7 +345,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                             isPresident ? (
                                 <div className="space-y-3.5">
                                     <p className="text-sm text-[#c5c8ce] text-center">
-                                        Select an eligible Chancellor candidate
+                                        Uygun bir Şansölye adayı seç
                                     </p>
                                     <div className="grid grid-cols-2 gap-2">
                                         {players.map((p) => {
@@ -358,7 +359,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                                     onClick={() => onAction((stage) => nominateChancellor(room.roomId, p.uid, stage))}
                                                 >
                                                     {p.displayName}
-                                                    {!eligible && ' (Term)'}
+                                                    {!eligible && ' (Dönem)'}
                                                 </Button>
                                             );
                                         })}
@@ -366,7 +367,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                 </div>
                             ) : (
                                 <p className="text-sm text-[#a6a9b0] text-center py-4">
-                                    Waiting for President <strong className="text-[#e8bc6a]">{presidentPlayer?.displayName}</strong> to nominate a Chancellor…
+                                    Başkan <strong className="text-[#e8bc6a]">{presidentPlayer?.displayName}</strong> Şansölye adayını seçiyor…
                                 </p>
                             )
                         )}
@@ -375,7 +376,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                         {room.turnPhase === 'voting' && (
                             <div className="space-y-4 text-center">
                                 <p className="text-base text-[#d0d3da]">
-                                    Chancellor Candidate:{' '}
+                                    Şansölye Adayı:{' '}
                                     <strong className="text-[#e8bc6a]">
                                         {players.find((p) => p.uid === room.currentChancellorCandidateUid)?.displayName}
                                     </strong>
@@ -396,7 +397,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                             >
                                                 <div className="text-xs font-semibold text-[#eff0f1] truncate">{p.displayName}</div>
                                                 <div className={`font-mono-code text-[10px] uppercase mt-0.5 ${hasVoted ? 'text-[#72cf96]' : 'text-[#70747d]'}`}>
-                                                    {hasVoted ? 'Voted' : 'Waiting'}
+                                                    {hasVoted ? 'Oy verdi' : 'Bekleniyor'}
                                                 </div>
                                             </div>
                                         );
@@ -405,10 +406,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
 
                                 {isPresident ? (
                                     <div className="p-3 rounded-xl bg-[#1a1c1f] border border-[#34373d] text-xs text-[#a6a9b0]">
-                                        As President, you do not vote in this election. Waiting for agents…
+                                        Başkan olarak bu seçimde oy kullanmıyorsun. Ajanlar bekleniyor…
                                     </div>
                                 ) : !me.isAlive ? (
-                                    <p className="text-xs text-[#9c9ea3]">Eliminated agents cannot vote.</p>
+                                    <p className="text-xs text-[#9c9ea3]">Elenen ajanlar oy kullanamaz.</p>
                                 ) : (
                                     <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
                                         {(['yes', 'no'] as VoteChoice[]).map((choice) => {
@@ -427,8 +428,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                                     }
                                                 >
                                                     {choice === 'yes'
-                                                        ? picked ? 'VOTED JA!' : 'JA! (Yes)'
-                                                        : picked ? 'VOTED NEIN!' : 'NEIN! (No)'}
+                                                        ? picked ? 'EVET DEDİN!' : 'EVET!'
+                                                        : picked ? 'HAYIR DEDİN!' : 'HAYIR!'}
                                                 </Button>
                                             );
                                         })}
@@ -442,12 +443,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                             disabled={busy}
                                             className="text-xs font-semibold text-[#ff8666] hover:text-[#ff4a1f] py-1.5"
                                             onClick={() => {
-                                                if (window.confirm("Count missing votes as 'NEIN' and close voting?")) {
+                                                if (window.confirm('Eksik oylar HAYIR sayılsın ve oylama kapansın mı?')) {
                                                     void onAction((stage) => forceEndVoting(room.roomId, stage));
                                                 }
                                             }}
                                         >
-                                            Force End Voting (Host)
+                                            Oylamayı Kapat (Kurucu)
                                         </button>
                                     </div>
                                 )}
@@ -479,7 +480,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                                                 : 'bg-[#2e1915] border-[#ff4a1f] text-[#ff8666]'
                                                     }`}
                                                 >
-                                                    {isPres ? 'PRES' : vote === 'yes' ? 'JA!' : 'NEIN!'}
+                                                    {isPres ? 'BAŞKAN' : vote === 'yes' ? 'EVET' : 'HAYIR'}
                                                 </motion.div>
                                             </div>
                                         );
@@ -493,11 +494,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                         size="lg"
                                         className="w-full sm:w-auto px-10"
                                     >
-                                        Proceed
+                                        Devam
                                     </Button>
                                 ) : (
                                     <p className="text-xs font-mono-code text-[#9c9ea3]">
-                                        Waiting for {presidentPlayer?.displayName} to proceed…
+                                        {presidentPlayer?.displayName} devam etmeyi bekliyor…
                                     </p>
                                 )}
                             </div>
@@ -517,14 +518,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                                     disabled={busy}
                                                     onClick={() => onAction((stage) => requestVeto(room.roomId, stage))}
                                                 >
-                                                    Request Veto
+                                                    Veto İste
                                                 </Button>
                                             </div>
                                         )}
                                         <p className="text-xs text-[#c5c8ce]">
                                             {room.turnPhase === 'legislating_president'
-                                                ? 'Tap 1 policy to DISCARD (pass the other 2 to Chancellor)'
-                                                : 'Tap 1 policy to DISCARD (the remaining policy is enacted)'}
+                                                ? 'ATMAK istediğin 1 yasaya dokun (diğer 2’si Şansölye’ye gider)'
+                                                : 'ATMAK istediğin 1 yasaya dokun (kalan yasa yürürlüğe girer)'}
                                         </p>
                                         <div className="flex justify-center gap-3 flex-wrap">
                                             {room.hand.map((policy: PolicyType, idx: number) => (
@@ -540,14 +541,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                                     }`}
                                                 >
                                                     {policy === 'Guardian' ? <Shield className="w-7 h-7" /> : <Skull className="w-7 h-7" />}
-                                                    <span>{policy}</span>
+                                                    <span>{policyLabel(policy)}</span>
                                                 </button>
                                             ))}
                                         </div>
                                     </>
                                 ) : (
                                     <p className="text-sm text-[#a6a9b0] py-4">
-                                        Waiting for {room.turnPhase === 'legislating_president' ? 'President' : 'Chancellor'} to legislate…
+                                        {room.turnPhase === 'legislating_president' ? 'Başkan' : 'Şansölye'} yasa seçiyor…
                                     </p>
                                 )}
                             </div>
@@ -558,19 +559,19 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                             <div className="text-center space-y-4">
                                 {isPresident ? (
                                     <>
-                                        <p className="text-base font-semibold text-[#e8bc6a]">Chancellor requested a Veto</p>
-                                        <p className="text-xs text-[#a6a9b0]">Discard both policies and advance the election tracker?</p>
+                                        <p className="text-base font-semibold text-[#e8bc6a]">Şansölye veto istedi</p>
+                                        <p className="text-xs text-[#a6a9b0]">İki yasa da atılsın ve seçim sayacı ilerlesin mi?</p>
                                         <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
                                             <Button disabled={busy} onClick={() => onAction((stage) => respondToVeto(room.roomId, true, stage))}>
-                                                Approve Veto
+                                                Vetoyu Onayla
                                             </Button>
                                             <Button variant="secondary" disabled={busy} onClick={() => onAction((stage) => respondToVeto(room.roomId, false, stage))}>
-                                                Reject
+                                                Reddet
                                             </Button>
                                         </div>
                                     </>
                                 ) : (
-                                    <p className="text-sm text-[#a6a9b0] py-4">President is deciding on the Veto…</p>
+                                    <p className="text-sm text-[#a6a9b0] py-4">Başkan veto için karar veriyor…</p>
                                 )}
                             </div>
                         )}
@@ -579,7 +580,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                         {room.turnPhase === 'pp_investigate' && (
                             isPresident ? (
                                 <div className="space-y-3">
-                                    <p className="text-xs text-[#c5c8ce] text-center">Select an agent to inspect their team loyalty privately.</p>
+                                    <p className="text-xs text-[#c5c8ce] text-center">Tarafını gizlice öğrenmek istediğin ajanı seç.</p>
                                     <div className="grid grid-cols-2 gap-2">
                                         {players.map((p) => {
                                             if (p.uid === me.uid || !p.isAlive || p.investigated) return null;
@@ -597,7 +598,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                     </div>
                                 </div>
                             ) : (
-                                <p className="text-sm text-[#a6a9b0] text-center py-4">President is investigating an agent…</p>
+                                <p className="text-sm text-[#a6a9b0] text-center py-4">Başkan bir ajanı soruşturuyor…</p>
                             )
                         )}
 
@@ -611,27 +612,27 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                                 : 'bg-[#2e1915] border-[#ff4a1f]'
                                         }`}
                                     >
-                                        <p className="font-mono-code text-[10px] uppercase text-[#c5c8ce]">Eyes-Only Loyalty</p>
+                                        <p className="font-mono-code text-[10px] uppercase text-[#c5c8ce]">Sadece Sana Özel</p>
                                         <p className="text-base font-bold text-white mt-1">{room.lastInvestigated.displayName}</p>
                                         <p className={`font-display font-bold text-2xl uppercase mt-1 ${
                                             room.lastInvestigated.team === 'Guardians' ? 'text-[#8bbcf8]' : 'text-[#ff8666]'
                                         }`}>
-                                            {room.lastInvestigated.team === 'Guardians' ? 'Guardian' : 'Shadow'}
+                                            {room.lastInvestigated.team === 'Guardians' ? 'Muhafız' : 'Gölge'}
                                         </p>
                                     </div>
                                     <Button disabled={busy} onClick={() => onAction((stage) => endInvestigation(room.roomId, stage))} className="w-full">
-                                        Continue
+                                        Devam
                                     </Button>
                                 </div>
                             ) : (
-                                <p className="text-sm text-[#a6a9b0] text-center py-4">President is reviewing the loyalty report…</p>
+                                <p className="text-sm text-[#a6a9b0] text-center py-4">Başkan soruşturma raporunu inceliyor…</p>
                             )
                         )}
 
                         {room.turnPhase === 'pp_execution' && (
                             isPresident ? (
                                 <div className="space-y-3">
-                                    <p className="text-xs text-[#ffb09c] text-center">Choose an agent to execute permanently.</p>
+                                    <p className="text-xs text-[#ffb09c] text-center">Kalıcı olarak infaz edilecek ajanı seç.</p>
                                     <div className="grid grid-cols-2 gap-2">
                                         {players.map((p) => {
                                             if (p.uid === me.uid || !p.isAlive) return null;
@@ -649,14 +650,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                     </div>
                                 </div>
                             ) : (
-                                <p className="text-sm text-[#a6a9b0] text-center py-4">President is choosing a target for execution…</p>
+                                <p className="text-sm text-[#a6a9b0] text-center py-4">Başkan infaz edilecek ajanı seçiyor…</p>
                             )
                         )}
 
                         {room.turnPhase === 'pp_special_election' && (
                             isPresident ? (
                                 <div className="space-y-3">
-                                    <p className="text-xs text-[#c5c8ce] text-center">Select the next President (rotation resumes afterward).</p>
+                                    <p className="text-xs text-[#c5c8ce] text-center">Bir sonraki Başkanı seç (sonra sıra normal devam eder).</p>
                                     <div className="grid grid-cols-2 gap-2">
                                         {players.map((p) => {
                                             if (p.uid === me.uid || !p.isAlive) return null;
@@ -674,14 +675,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                     </div>
                                 </div>
                             ) : (
-                                <p className="text-sm text-[#a6a9b0] text-center py-4">President is calling a Special Election…</p>
+                                <p className="text-sm text-[#a6a9b0] text-center py-4">Başkan özel seçim ilan ediyor…</p>
                             )
                         )}
 
                         {room.turnPhase === 'pp_peek' && (
                             isPresident ? (
                                 <div className="space-y-4 text-center">
-                                    <p className="text-xs text-[#c5c8ce]">Top 3 policies in the deck (Private):</p>
+                                    <p className="text-xs text-[#c5c8ce]">Destenin üstündeki 3 yasa (sadece sen görüyorsun):</p>
                                     <div className="flex justify-center gap-2.5">
                                         {room.peekCards.map((policy, idx) => (
                                             <div
@@ -693,16 +694,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                                 }`}
                                             >
                                                 {policy === 'Guardian' ? <Shield className="w-5 h-5" /> : <Skull className="w-5 h-5" />}
-                                                <span>{policy}</span>
+                                                <span>{policyLabel(policy)}</span>
                                             </div>
                                         ))}
                                     </div>
                                     <Button disabled={busy} onClick={() => onAction((stage) => endPeek(room.roomId, stage))} className="w-full max-w-xs">
-                                        End Peek
+                                        Bitir
                                     </Button>
                                 </div>
                             ) : (
-                                <p className="text-sm text-[#a6a9b0] text-center py-4">President is inspecting the top 3 policies…</p>
+                                <p className="text-sm text-[#a6a9b0] text-center py-4">Başkan destenin üstündeki 3 yasaya bakıyor…</p>
                             )
                         )}
                     </Card>
@@ -712,7 +713,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                         <section className="st-card p-3.5 sm:p-4 border-[#385c8c]">
                             <div className="flex items-center justify-between mb-2.5">
                                 <h3 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[#8bbcf8]">
-                                    Guardian Track
+                                    Muhafız Yasaları
                                 </h3>
                                 <span className="font-mono-code text-xs text-[#8bbcf8]">{room.guardianPolicies} / 5</span>
                             </div>
@@ -735,7 +736,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                         <section className="st-card p-3.5 sm:p-4 border-[#943622]">
                             <div className="flex items-center justify-between mb-2.5">
                                 <h3 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[#ff8666]">
-                                    Shadow Track
+                                    Gölge Yasaları
                                 </h3>
                                 <span className="font-mono-code text-xs text-[#ff8666]">{room.shadowPolicies} / 6</span>
                             </div>
@@ -768,7 +769,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                 <div className="space-y-4">
                     <Card className="p-4">
                         <h3 className="font-mono-code text-[11px] font-semibold text-[#9c9ea3] uppercase tracking-wider mb-3">
-                            Operatives ({players.filter((p) => p.isAlive).length} alive)
+                            Ajanlar ({players.filter((p) => p.isAlive).length} hayatta)
                         </h3>
                         <div className="grid grid-cols-2 lg:grid-cols-1 gap-2">
                             {players.map((p) => (
@@ -795,16 +796,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                     <div className="flex items-center gap-1 shrink-0">
                                         {p.uid === room.currentPresidentUid && (
                                             <span className="font-mono-code text-[9px] font-bold bg-[#2c2416] text-[#e8bc6a] border border-[#6e5629] px-1.5 py-0.5 rounded">
-                                                PRES
+                                                BAŞKAN
                                             </span>
                                         )}
                                         {p.uid === room.currentChancellorUid && (
                                             <span className="font-mono-code text-[9px] font-bold bg-[#162234] text-[#8bbcf8] border border-[#385c8c] px-1.5 py-0.5 rounded">
-                                                CHAN
+                                                ŞANSÖLYE
                                             </span>
                                         )}
                                         {!p.isAlive && (
-                                            <span className="font-mono-code text-[9px] font-bold text-[#ff8666]">OUT</span>
+                                            <span className="font-mono-code text-[9px] font-bold text-[#ff8666]">ELENDİ</span>
                                         )}
                                         {room.investigations[p.uid] && (
                                             <span
@@ -814,7 +815,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ room, me, players, logs, b
                                                         : 'bg-[#2e1915] text-[#ff8666]'
                                                 }`}
                                             >
-                                                {room.investigations[p.uid] === 'Guardians' ? 'G' : 'S'}
+                                                {room.investigations[p.uid] === 'Guardians' ? 'M' : 'G'}
                                             </span>
                                         )}
                                     </div>
