@@ -55,11 +55,11 @@ export function roleCountsFor(playerCount: number): { guardians: number; shadows
 }
 
 export function shadowPowerLabel(slot: number, playerCount: number): string | null {
-    if (slot === 1 && playerCount >= 9) return 'Investigate';
-    if (slot === 2) return 'Investigate';
-    if (slot === 3) return playerCount >= 7 ? 'Special Elec.' : 'Peek';
-    if (slot === 4) return 'Execution';
-    if (slot === 5) return 'Exec + Veto';
+    if (slot === 1 && playerCount >= 9) return 'Soruşturma';
+    if (slot === 2) return 'Soruşturma';
+    if (slot === 3) return playerCount >= 7 ? 'Özel Seçim' : 'Gözetleme';
+    if (slot === 4) return 'İnfaz';
+    if (slot === 5) return 'İnfaz + Veto';
     return null;
 }
 
@@ -70,7 +70,7 @@ export function canNominate(room: Pick<Room, 'eligibleChancellors'>, uid: string
 export async function signIn(username: string): Promise<{ uid: string; displayName: string }> {
     const clean = username.trim();
     if (clean.length < 2 || clean.length > 16) {
-        throw new Error('Codename must be 2–16 characters.');
+        throw new Error('Kod adı 2–16 karakter olmalı.');
     }
     const uid = await ensureSession();
     setSavedAlias(clean);
