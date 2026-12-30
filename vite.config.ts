@@ -12,11 +12,12 @@ export default defineConfig({
       manifest: {
         name: 'Secret Threat',
         short_name: 'SecretThreat',
-        description: 'A real-time social deduction game.',
+        description: 'Gerçek zamanlı gizli kimlik ve çıkarım oyunu.',
         theme_color: '#0f172a',
         background_color: '#0f172a',
         display: 'standalone',
         orientation: 'portrait',
+        lang: 'tr',
         icons: [
           {
             src: 'pwa-192x192.png',
